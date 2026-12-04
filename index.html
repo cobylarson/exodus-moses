@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I AM: The Call of Moses</title>
-<meta name="description" content="An interactive journey through Exodus 1–15 from the perspective of Moses.">
+<meta name="description" content="An illustrated, interactive journey through Exodus 1–15 from the perspective of Moses.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
@@ -16,7 +16,6 @@
     --ink: #2f2416;
     --muted: #6b5a40;
     --blue: #1f3a5f;
-    --blue-dark: #152a46;
     --terra: #b5532f;
     --gold: #b8892f;
     --line: #d4bd8a;
@@ -40,16 +39,27 @@
     padding: 24px 16px 40px;
   }
   .card {
-    max-width: 720px;
+    max-width: 980px;
     margin: 0 auto;
-    background: rgba(251, 245, 230, .78);
+    background: rgba(251, 245, 230, .82);
     border: 1px solid var(--line);
-    border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(80, 50, 10, .15), inset 0 0 60px rgba(184, 137, 47, .08);
-    padding: 32px 36px 28px;
+    border-radius: 10px;
+    box-shadow: 0 12px 34px rgba(80, 50, 10, .18), inset 0 0 60px rgba(184, 137, 47, .08);
+    overflow: hidden;
   }
-  #view { transition: opacity .35s ease, transform .35s ease; }
-  #view.fading { opacity: 0; transform: translateY(8px); }
+  #view { transition: opacity .35s ease, transform .35s ease; transform-origin: left center; }
+  #view.fading { opacity: 0; transform: perspective(1400px) rotateY(-6deg) translateX(-14px); }
+
+  /* ---------- Illustrated stage ---------- */
+  .stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #2a2030;
+    border-bottom: 3px double var(--gold);
+    overflow: hidden;
+  }
+  .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .panel { max-width: 760px; margin: 0 auto; padding: 26px 40px 26px; }
 
   h1, h2, h3 { font-family: var(--head); color: var(--blue); line-height: 1.25; margin: 0; }
   h1 { font-size: 2.4rem; letter-spacing: .04em; }
@@ -59,12 +69,9 @@
   p { margin: 0 0 1em; }
   .ref { font-family: var(--head); font-size: .85rem; letter-spacing: .08em; color: var(--terra); margin: 6px 0 18px; }
 
-  .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; font-size: .85rem; color: var(--muted); font-family: var(--head); letter-spacing: .06em; }
+  .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: .85rem; color: var(--muted); font-family: var(--head); letter-spacing: .06em; }
   .bar { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
   .bar > span { display: block; height: 100%; background: var(--terra); transition: width .5s ease; }
-
-  .art { display: flex; justify-content: center; margin: 4px 0 16px; }
-  .art svg { width: 100%; max-width: 260px; height: auto; }
 
   .narrative { margin-top: 8px; }
   .verse {
@@ -127,6 +134,7 @@
     border-radius: 8px;
     animation: rise .5s ease both;
   }
+  .reveal:focus { outline: none; }
   .reveal h3 { color: #f0cf8a; margin-bottom: 8px; }
   .reveal .you { font-size: .92rem; opacity: .85; margin-bottom: 12px; }
   .reveal .rref { font-family: var(--head); font-size: .8rem; letter-spacing: .08em; color: #f0cf8a; margin: -4px 0 14px; }
@@ -172,8 +180,8 @@
   .btn:disabled { opacity: .4; cursor: default; }
   .spacer { flex: 1; }
 
-  .start { text-align: center; padding: 10px 0 6px; }
-  .start .tag { font-size: 1.15rem; color: var(--muted); max-width: 30em; margin: 14px auto 26px; }
+  .start { text-align: center; padding: 4px 0 6px; }
+  .start .tag { font-size: 1.15rem; color: var(--muted); max-width: 30em; margin: 14px auto 24px; }
   .start .sub { font-family: var(--head); letter-spacing: .2em; font-size: .8rem; color: var(--terra); margin-bottom: 8px; }
   .start .btn { font-size: 1.1rem; padding: 13px 38px; }
 
@@ -183,26 +191,106 @@
   .ending p { margin: 0; }
   .questions { padding-left: 1.3em; }
   .questions li { margin-bottom: 10px; }
-  .byline { text-align: right; font-family: var(--head); letter-spacing: .06em; color: var(--terra); margin-top: -4px; }
   .personal { font-style: italic; color: var(--muted); border-left: 3px solid var(--gold); padding-left: 14px; }
+  .byline { text-align: right; font-family: var(--head); letter-spacing: .06em; color: var(--terra); margin-top: -4px; }
 
-  footer { max-width: 720px; margin: 16px auto 0; text-align: center; font-size: .8rem; color: var(--muted); }
+  footer { max-width: 980px; margin: 16px auto 0; text-align: center; font-size: .8rem; color: var(--muted); }
   footer p { margin: 0; }
 
-  .flicker { transform-origin: 50% 100%; animation: flick 2.4s ease-in-out infinite; }
-  .flicker.b { animation-duration: 1.9s; animation-delay: -.6s; }
-  @keyframes flick { 0%,100% { transform: scaleY(1) skewX(0); } 50% { transform: scaleY(1.06) skewX(-2deg); } }
+  /* ---------- Stage animation ---------- */
+  .beat { opacity: 0; transition: opacity .8s ease; }
+  .beat.on { opacity: 1; }
+  .actor { transition: opacity .5s ease; }
+  .actor.hidden { opacity: 0; }
+  .pose-layer { transition: opacity .4s ease; }
 
-  @media (max-width: 520px) {
-    body { padding: 12px 10px 28px; font-size: 1rem; }
-    .card { padding: 22px 18px 20px; }
+  .idle { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 4.2s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform: scale(1,1) rotate(0deg); } 50% { transform: scale(1.006,1.016) rotate(.5deg); } }
+  .idle.walking { animation: bob .26s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+  .walking .foot-0 { animation: stride .52s ease-in-out infinite alternate; }
+  .walking .foot-1 { animation: stride .52s ease-in-out infinite alternate-reverse; }
+  @keyframes stride { from { transform: translateX(-16px); } to { transform: translateX(16px); } }
+  .cloak { transform-box: fill-box; transform-origin: 50% 0; animation: cloak 3.4s ease-in-out infinite; }
+  @keyframes cloak { 0%,100% { transform: skewX(0deg); } 50% { transform: skewX(-6deg); } }
+
+  .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick 1.1s ease-in-out infinite alternate; }
+  .flame.b { animation-duration: .8s; animation-delay: -.4s; }
+  @keyframes flick { 0% { transform: scale(1,1) skewX(0); } 50% { transform: scale(.92,1.1) skewX(4deg); } 100% { transform: scale(1.05,.93) skewX(-4deg); } }
+  .glowpulse { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: .72; } 50% { opacity: 1; } }
+  .star { animation: twinkle 3.2s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { opacity: .9; } 50% { opacity: .25; } }
+  .rays { transform-origin: 800px 650px; animation: spin 140s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .iam { opacity: 0; }
+  .beat.on .iam { animation: iamIn 2.2s ease 1.4s forwards; }
+  @keyframes iamIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .beat.on .rodlay { animation: rodCycle 8s ease-in-out .8s infinite both; }
+  .rodlay { transform-box: fill-box; transform-origin: 50% 50%; }
+  .serpent { opacity: 0; }
+  .beat.on .serpent { animation: snakeCycle 8s ease-in-out .8s infinite both; }
+  @keyframes rodCycle {
+    0% { opacity: 0; transform: translateY(-140px) rotate(-40deg); }
+    8% { opacity: 1; transform: none; }
+    28% { opacity: 1; } 36% { opacity: 0; } 72% { opacity: 0; } 80% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes snakeCycle { 0%,30% { opacity: 0; } 38%,70% { opacity: 1; } 78%,100% { opacity: 0; } }
+  .wiggle { transform-box: fill-box; transform-origin: 50% 50%; animation: wiggle .6s ease-in-out infinite alternate; }
+  @keyframes wiggle { from { transform: skewX(-9deg) scaleX(.95); } to { transform: skewX(9deg) scaleX(1.03); } }
+
+  .beat.on .nile { animation: toRed 2.8s ease .8s forwards; }
+  @keyframes toRed { from { fill: #3d6f9e; } to { fill: #8c1f17; } }
+  .frog { transform-box: fill-box; animation: hop 1.7s ease-in-out infinite; }
+  @keyframes hop { 0%,55%,100% { transform: translate(0,0); } 72% { transform: translate(7px,-26px); } 88% { transform: translate(14px,0); } }
+  .fly { animation: buzz .7s ease-in-out infinite alternate; }
+  @keyframes buzz { from { transform: translate(-7px,5px); } to { transform: translate(7px,-6px); } }
+  .veil { opacity: 0; }
+  .beat.on .veil { animation: dim 2.4s ease .3s forwards; }
+  @keyframes dim { to { opacity: .92; } }
+  .lit { opacity: 0; }
+  .beat.on .lit { animation: fadeIn 1.4s ease 1.6s forwards; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .trudge { animation: trudge 18s linear infinite alternate; }
+  @keyframes trudge { from { transform: translateX(-60px); } to { transform: translateX(120px); } }
+
+  .wall-l { transform: translateX(175px); }
+  .wall-r { transform: translateX(-175px); }
+  .beat.on .wall-l { animation: part 3s cubic-bezier(.5,0,.3,1) .7s forwards; }
+  .beat.on .wall-r { animation: part 3s cubic-bezier(.5,0,.3,1) .7s forwards; }
+  @keyframes part { to { transform: translateX(0); } }
+  .wind path { animation: wind 1.5s linear infinite; }
+  .wind path:nth-child(2n) { animation-delay: -.7s; animation-duration: 1.9s; }
+  @keyframes wind { from { transform: translateX(-180px); opacity: 0; } 30% { opacity: .7; } to { transform: translateX(240px); opacity: 0; } }
+  .walker { opacity: 0; }
+  .beat.on .walker { animation: cross 7s linear var(--d) infinite both; }
+  @keyframes cross {
+    0% { transform: translate(1020px, 905px) scale(1); opacity: 0; }
+    6% { opacity: 1; } 84% { opacity: 1; }
+    100% { transform: translate(1020px, 482px) scale(.16); opacity: 0; }
+  }
+  .rm-only { display: none; }
+  .dance { transform-box: fill-box; transform-origin: 50% 100%; animation: dance 1s ease-in-out infinite alternate; }
+  @keyframes dance { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-8px); } }
+  .timbrel { transform-box: fill-box; transform-origin: 50% 100%; animation: shake .32s ease-in-out infinite alternate; }
+  @keyframes shake { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+
+  @media (max-width: 620px) {
+    body { padding: 10px 8px 28px; font-size: 1rem; }
+    .stage { aspect-ratio: 4 / 3; }
+    .panel { padding: 20px 18px 20px; }
     h1 { font-size: 1.85rem; }
     h2 { font-size: 1.35rem; }
     .verse { padding: 14px 16px; }
     .btn { padding: 10px 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #view, .reveal, .step, .flicker, .bar > span { animation: none !important; transition: none !important; }
+    #view, .reveal, .step, .bar > span, .beat, .actor, .pose-layer { animation: none !important; transition: none !important; }
+    .stage * { animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+    .rm-only { display: inline; }
   }
 </style>
 </head>
@@ -217,6 +305,17 @@
 /* =====================================================================
    STORY CONTENT — edit text here. Logic is below and does not need
    to change. Basic HTML like <em> is allowed inside text strings.
+
+   Each scene's `visual` field controls the illustrated stage:
+     background  – which backdrop to show (see drawSceneNBackground)
+     label       – screen-reader description of the picture
+     moses/aaron – { pose, age, hasRod, x } (aaron: null hides him)
+     steps       – (scene 5) one visual per plague card
+     afterSteps  – visual once the plague cards are finished
+     afterChoice – what changes after the player chooses
+       then      – an optional later beat, shown after `delay` ms
+   Poses: standing, walking, fleeing, kneeling, pleading, confronting,
+          discouraged, rod-raised, rejoicing
    ===================================================================== */
 
 const meta = {
@@ -231,7 +330,16 @@ const scenes = [
   {
     title: "Raised in Egypt, Fled to Midian",
     ref: "Exodus 2:1–15",
-    art: "basket",
+    visual: {
+      background: "egypt",
+      label: "Young Moses, dressed in Egyptian linen, stands near a brick-making site in Egypt. Israelite laborers carry bricks beneath the pyramids while a taskmaster stands over a bent laborer.",
+      moses: { pose: "standing", age: "young", hasRod: false, x: 540 },
+      afterChoice: {
+        background: "midian",
+        label: "At dusk Moses flees across the Midian desert toward a well, looking back over his shoulder.",
+        moses: { pose: "fleeing", x: 740 }
+      }
+    },
     narrative: [
       "I was born a Hebrew in the days when Pharaoh commanded that every son be cast into the river. My mother hid me three months, then laid me in an ark of bulrushes by the river's brink. Pharaoh's daughter found me, and my own mother was called to nurse me. I grew up as the son of Pharaoh's daughter.",
       "Yet when I was grown, I went out unto my brethren and looked on their burdens. One day I saw an Egyptian smiting a Hebrew, one of my own brethren. No one else seemed to be watching."
@@ -255,7 +363,15 @@ const scenes = [
   {
     title: "The Burning Bush: I AM",
     ref: "Exodus 3:1–15",
-    art: "flame",
+    visual: {
+      background: "horeb",
+      label: "Older Moses stands with his shepherd's rod on Mount Horeb among grazing sheep. A bush burns with fire but is not consumed, and the words I AM THAT I AM glow in the sky.",
+      moses: { pose: "standing", age: "older", hasRod: true, x: 560 },
+      afterChoice: {
+        label: "Moses kneels barefoot before the burning bush on Mount Horeb, head bowed, his sandals set beside him on holy ground.",
+        moses: { pose: "kneeling", sandals: true, x: 640 }
+      }
+    },
     narrative: [
       "Years have passed. I keep the flock of Jethro my father in law, and I have led it to Horeb, the mountain of God. There I see a bush that burns with fire, yet is not consumed. I turn aside to see this great sight.",
       "A voice calls from the midst of the bush: “Moses, Moses.” I answer, “Here am I.” I am told to put off my shoes, for the place where I stand is holy ground. The Lord says He has seen the affliction of His people and heard their cry. Then He says: “Come now therefore, and I will send thee unto Pharaoh.”"
@@ -281,7 +397,15 @@ const scenes = [
   {
     title: "“I Am Slow of Speech”",
     ref: "Exodus 4:1–17",
-    art: "rod",
+    visual: {
+      background: "horeb-near",
+      label: "Near the burning bush, Moses raises a hand, unsure of himself, while his rod on the ground becomes a serpent and then a rod again.",
+      moses: { pose: "pleading", age: "older", hasRod: false, x: 560 },
+      afterChoice: {
+        label: "Near the burning bush, Moses stands with a hand raised as his brother Aaron walks in to stand beside him.",
+        aaron: { pose: "standing", x: 330, enter: true }
+      }
+    },
     narrative: [
       "I fear the people will not believe me. The Lord asks, “What is that in thine hand?” Only my shepherd's rod. He tells me to cast it on the ground, and it becomes a serpent; I flee from it. He tells me to take it by the tail, and it is a rod again in my hand, a sign “that they may believe.”",
       "Still, my deepest weakness remains. I have never been eloquent. I am slow of speech, and of a slow tongue. How can a man like me speak for the Lord before Pharaoh?"
@@ -309,7 +433,18 @@ const scenes = [
   {
     title: "Before Pharaoh, Rejected by Israel",
     ref: "Exodus 5:1–23; 6:1–9",
-    art: "bricks",
+    visual: {
+      background: "throne",
+      label: "In Pharaoh's throne room of painted columns and torches, Moses stands tall with his rod held upright and Aaron beside him, facing Pharaoh seated on his throne.",
+      moses: { pose: "confronting", age: "older", hasRod: true, x: 620 },
+      aaron: { pose: "standing", x: 440 },
+      afterChoice: {
+        background: "brickfield",
+        label: "In a brick field under a hot sky, Moses stands discouraged with his head down beside Aaron, while Israelites in the background carry bundles of straw.",
+        moses: { pose: "discouraged", x: 640 },
+        aaron: { pose: "discouraged", x: 450 }
+      }
+    },
     narrative: [
       "Aaron and I stand before Pharaoh: “Thus saith the LORD God of Israel, Let my people go.” Pharaoh answers, “Who is the LORD, that I should obey his voice?” That same day he commands that the people be given no more straw, yet they must make the same number of bricks.",
       "The Hebrew officers are beaten. They meet us outside and say the Lord should judge us, for we have made them abhorred in Pharaoh's eyes. I came to deliver them, and things have only grown worse."
@@ -333,7 +468,23 @@ const scenes = [
   {
     title: "The Plagues and the Passover",
     ref: "Exodus 7–12",
-    art: "doorpost",
+    visual: {
+      background: "blood",
+      label: "Moses and Aaron stand on the bank of the Nile.",
+      moses: { pose: "standing", age: "older", hasRod: true, x: 600 },
+      aaron: { pose: "standing", x: 400 },
+      steps: [
+        { background: "blood", label: "Aaron stretches out the rod over the Nile, and the river turns red as blood while Moses looks on.", aaron: { pose: "rod-raised", hasRod: true } },
+        { background: "frogs", label: "Frogs hop across the riverbank of Egypt around Moses and Aaron." },
+        { background: "flies", label: "Swarms of flies cover the Egyptian houses on the left, while the land of Goshen on the right, where Israel dwells, stays clear.", moses: { x: 760 }, aaron: { x: 600 } },
+        { background: "darkness", label: "Thick darkness covers Egypt, but the Israelite houses in Goshen glow with light.", moses: { x: 760 }, aaron: { x: 600 } }
+      ],
+      afterSteps: {
+        background: "passover",
+        label: "On Passover night under the moon, Moses stands with his rod beside a mud-brick house whose lintel and doorposts are marked with red. Warm light glows inside."
+      },
+      afterChoice: {}
+    },
     stepsIntro: "Pharaoh had asked, “Who is the LORD?” The Lord answered: “The Egyptians shall know that I am the LORD” (7:5). Click through a few of the plagues.",
     steps: [
       { title: "Water to Blood", ref: "Exodus 7:20–21", text: "Aaron lifted up the rod and smote the waters of the river, and they were turned to blood. The fish died, and the Egyptians could not drink of the river." },
@@ -364,7 +515,25 @@ const scenes = [
   {
     title: "The Red Sea and the Song",
     ref: "Exodus 14–15",
-    art: "sea",
+    visual: {
+      background: "shore-night",
+      label: "At night on the shore of the Red Sea, Moses stands before the frightened Israelites. A pillar of fiery light glows behind the people, and Egyptian chariots appear far in the distance.",
+      moses: { pose: "standing", age: "older", hasRod: true, x: 840 },
+      aaron: { pose: "standing", x: 680 },
+      afterChoice: {
+        background: "parting",
+        label: "Moses stretches out his rod over the sea. A strong wind drives the waters apart into two walls, and the Israelites walk through on dry ground.",
+        moses: { pose: "rod-raised", x: 440 },
+        aaron: { pose: "standing", x: 270 },
+        then: {
+          delay: 6500,
+          background: "far-shore",
+          label: "At dawn on the far shore, Moses lifts his arms in praise beside Aaron, while Miriam plays her timbrel and the people dance.",
+          moses: { pose: "rejoicing", x: 520 },
+          aaron: { pose: "rejoicing", x: 330 }
+        }
+      }
+    },
     narrative: [
       "We left Egypt by night, and “a mixed multitude went up also” with us (12:38). Now we are camped by the sea, and Pharaoh's chariots are coming behind us.",
       "The people lift up their eyes and are sore afraid. They cry out to the Lord, and then turn on me: “Because there were no graves in Egypt, hast thou taken us away to die in the wilderness?” The sea is in front of us. The army is behind us. Every eye is on me."
@@ -416,85 +585,713 @@ const finale = {
 };
 
 /* =====================================================================
-   ART — simple inline SVG illustrations (no depictions of Deity).
+   ART — hand-built SVG in a flat, paper-cutout storybook style.
+   Stage coordinates are 1600 × 900. On narrow screens the stage is
+   cropped to 4:3, so important art stays between x = 200 and 1400.
+   God is never drawn as a figure: His presence is shown only as
+   light, fire, and glow.
    ===================================================================== */
 
-const ART = {
-  basket: `<svg viewBox="0 0 220 120" role="img" aria-label="A reed basket among the bulrushes on a river">
-    <g stroke="#6b7a3a" stroke-width="3" stroke-linecap="round" fill="none">
-      <path d="M26 98 L20 38"/><path d="M34 98 L36 26"/><path d="M42 98 L50 44"/>
-      <path d="M176 98 L170 32"/><path d="M184 98 L188 42"/><path d="M192 98 L200 54"/>
-    </g>
-    <g fill="#7a5a2a"><ellipse cx="36" cy="24" rx="3" ry="8"/><ellipse cx="20" cy="36" rx="3" ry="8"/><ellipse cx="170" cy="30" rx="3" ry="8"/></g>
-    <path d="M62 78 Q110 112 158 78 Z" fill="#c99a3c" stroke="#7a5320" stroke-width="2"/>
-    <path d="M66 78 Q110 58 154 78" fill="#d9b25a" stroke="#7a5320" stroke-width="2"/>
-    <g stroke="#7a5320" stroke-width="1.2" opacity=".7"><path d="M80 82 L84 94"/><path d="M96 84 L98 98"/><path d="M112 84 L112 99"/><path d="M128 84 L126 98"/><path d="M143 82 L139 93"/></g>
-    <path d="M0 100 Q18 92 36 100 T72 100 T108 100 T144 100 T180 100 T220 100" stroke="#1f3a5f" stroke-width="3" fill="none"/>
-    <path d="M0 112 Q18 104 36 112 T72 112 T108 112 T144 112 T180 112 T220 112" stroke="#1f3a5f" stroke-width="2" fill="none" opacity=".45"/>
-  </svg>`,
-  flame: `<svg viewBox="0 0 220 130" role="img" aria-label="A bush burning with fire, yet not consumed">
-    <g class="flicker"><path d="M110 18 C128 42 146 52 140 80 C136 96 84 96 80 80 C74 56 98 48 110 18 Z" fill="#d9822b" opacity=".9"/></g>
-    <g class="flicker b"><path d="M110 40 C122 56 130 64 126 82 C122 92 98 92 94 82 C90 66 104 60 110 40 Z" fill="#f0c45a"/></g>
-    <g stroke="#4f5a2a" stroke-width="4" stroke-linecap="round" fill="none">
-      <path d="M110 118 L110 86"/><path d="M110 104 L84 84"/><path d="M110 100 L138 82"/><path d="M96 94 L78 96"/><path d="M124 92 L144 96"/>
-    </g>
-    <g fill="#6b7a3a"><circle cx="82" cy="84" r="7"/><circle cx="140" cy="82" r="7"/><circle cx="76" cy="96" r="6"/><circle cx="146" cy="96" r="6"/><circle cx="110" cy="86" r="7"/></g>
-    <path d="M40 120 L180 120" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"/>
-  </svg>`,
-  rod: `<svg viewBox="0 0 220 120" role="img" aria-label="A shepherd's rod and a serpent">
-    <path d="M58 110 L58 22 Q58 10 70 10 Q80 10 80 20" stroke="#7a5320" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <path d="M92 62 L124 62" stroke="#b5532f" stroke-width="2" stroke-dasharray="4 4"/>
-    <path d="M118 56 L126 62 L118 68" stroke="#b5532f" stroke-width="2" fill="none"/>
-    <path d="M150 108 C130 98 182 86 160 72 C140 60 190 48 168 34" stroke="#5f6b2e" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <ellipse cx="170" cy="28" rx="8" ry="6" fill="#5f6b2e"/>
-    <circle cx="173" cy="26" r="1.4" fill="#fbf5e6"/>
-  </svg>`,
-  bricks: `<svg viewBox="0 0 220 120" role="img" aria-label="A wall of mud bricks">
-    <g fill="#b5532f" stroke="#7a3518" stroke-width="1.5">
-      ${[0,1,2,3].map(r => [0,1,2,3,4].map(c =>
-        `<rect x="${(r % 2 ? 0 : 20) + c * 40}" y="${18 + r * 24}" width="36" height="20" rx="2" opacity="${0.75 + ((r + c) % 3) * 0.08}"/>`
-      ).join("")).join("")}
-    </g>
-    <g stroke="#c99a3c" stroke-width="2" stroke-linecap="round"><path d="M30 116 L44 110"/><path d="M50 116 L58 108"/></g>
-  </svg>`,
-  doorpost: `<svg viewBox="0 0 220 130" role="img" aria-label="A doorway with blood on the lintel and side posts">
-    <rect x="76" y="30" width="68" height="92" fill="#1f3a5f"/>
-    <rect x="64" y="18" width="92" height="14" fill="#8a6234" stroke="#5a3d1c" stroke-width="1.5"/>
-    <rect x="64" y="30" width="12" height="94" fill="#8a6234" stroke="#5a3d1c" stroke-width="1.5"/>
-    <rect x="144" y="30" width="12" height="94" fill="#8a6234" stroke="#5a3d1c" stroke-width="1.5"/>
-    <g fill="#9e2b1e" opacity=".85">
-      <path d="M96 22 Q110 18 124 22 Q118 30 110 27 Q102 30 96 22 Z"/>
-      <path d="M67 54 Q70 48 73 54 Q74 66 70 70 Q66 64 67 54 Z"/>
-      <path d="M147 54 Q150 48 153 54 Q154 66 150 70 Q146 64 147 54 Z"/>
-    </g>
-    <rect x="40" y="122" width="140" height="4" fill="#8a6a3a"/>
-    <circle cx="104" cy="70" r="2" fill="#f0c45a" opacity=".8"/>
-  </svg>`,
-  sea: `<svg viewBox="0 0 220 130" role="img" aria-label="The waters of the sea parted with a dry path through the midst">
-    <path d="M0 128 L0 40 Q20 20 40 34 Q56 14 76 30 Q84 60 90 128 Z" fill="#1f3a5f"/>
-    <path d="M220 128 L220 40 Q200 20 180 34 Q164 14 144 30 Q136 60 130 128 Z" fill="#1f3a5f"/>
-    <path d="M0 60 Q20 50 40 60 T80 62" stroke="#7fa3c7" stroke-width="2" fill="none" opacity=".7"/>
-    <path d="M220 60 Q200 50 180 60 T140 62" stroke="#7fa3c7" stroke-width="2" fill="none" opacity=".7"/>
-    <path d="M0 90 Q20 80 40 90 T84 92" stroke="#7fa3c7" stroke-width="2" fill="none" opacity=".5"/>
-    <path d="M220 90 Q200 80 180 90 T136 92" stroke="#7fa3c7" stroke-width="2" fill="none" opacity=".5"/>
-    <path d="M90 128 Q100 80 108 40 L112 40 Q120 80 130 128 Z" fill="#d9c08a"/>
-    <path d="M110 6 L110 30" stroke="#7a5320" stroke-width="4" stroke-linecap="round"/>
-  </svg>`,
-  emblem: `<svg viewBox="0 0 220 130" role="img" aria-label="A flame above a rod">
-    <circle cx="110" cy="62" r="52" fill="none" stroke="#b8892f" stroke-width="1.5"/>
-    <circle cx="110" cy="62" r="46" fill="none" stroke="#b8892f" stroke-width=".8" opacity=".6"/>
-    <g class="flicker"><path d="M110 22 C124 40 136 50 132 70 C128 84 92 84 88 70 C84 52 102 44 110 22 Z" fill="#d9822b"/></g>
-    <g class="flicker b"><path d="M110 42 C118 54 124 60 121 72 C118 80 102 80 99 72 C96 62 106 56 110 42 Z" fill="#f0c45a"/></g>
-    <path d="M110 84 L110 104" stroke="#7a5320" stroke-width="4" stroke-linecap="round"/>
-  </svg>`
+const SVGNS = "http://www.w3.org/2000/svg";
+
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function lg(id, stops) {
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
+}
+function rg(id, stops) {
+  return `<radialGradient id="${id}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</radialGradient>`;
+}
+
+const DEFS = `<defs>
+  ${lg("gSkyEgypt", [[0, "#8db8d4"], [.72, "#f4e0b6"]])}
+  ${lg("gSand", [[0, "#e2c48e"], [1, "#c79c62"]])}
+  ${lg("gDusk", [[0, "#2c2650"], [.45, "#874a64"], [.75, "#e2845a"], [1, "#f4b56a"]])}
+  ${lg("gHoreb", [[0, "#84a9c6"], [.8, "#f2d7a6"]])}
+  ${lg("gNight", [[0, "#060b1c"], [1, "#1f3459"]])}
+  ${lg("gDawn", [[0, "#8fb0d2"], [.5, "#f6d2a2"], [1, "#f29a62"]])}
+  ${lg("gSea", [[0, "#2c628f"], [1, "#0e2a48"]])}
+  ${lg("gWall", [[0, "#ecd9ad"], [1, "#caa66c"]])}
+  ${lg("gSunrise", [[0, "#2d3d69"], [.45, "#b9636a"], [.72, "#f0a25c"], [1, "#fbe1a2"]])}
+  ${lg("gHot", [[0, "#f6e6bf"], [1, "#e8c286"]])}
+  ${rg("rGlow", [[0, "#fff4c0", .95], [.35, "#ffbf55", .55], [1, "#ff9a3c", 0]])}
+  ${rg("rWarm", [[0, "#ffd27a", .8], [1, "#ffb347", 0]])}
+  ${rg("rMoon", [[0, "#fffbe6", .5], [1, "#fffbe6", 0]])}
+  ${rg("rPillar", [[0, "#fff0c0", .95], [.45, "#ffb04a", .5], [1, "#ff8a2a", 0]])}
+  <filter id="fGlow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>`;
+
+/* ---------- Characters ---------- */
+
+const PALETTES = {
+  older: { robe: "#c8a676", robeShade: "#a9895a", sleeve: "#bf9c6b", cloak: "#24406a", mantle: "#2c4c7c", sash: "#9a4426",
+           head: "#ebdfc4", headShade: "#cdbd98", stripe: "#2b4a78", skin: "#b98058", skinShade: "#9a6844",
+           beard: "#9a9387", beardStreak: "#5c5148", sandal: "#5e3c1f", rod: "#7a5226" },
+  young: { robe: "#f3ecda", robeShade: "#d9ceb4", sash: "#2b4a78", collar: "#c99a3c", collar2: "#2b4a78", hair: "#2b1e15",
+           skin: "#b98058", skinShade: "#9a6844", beard: "#2b1e15", sandal: "#7a5320", rod: "#7a5226", cloak: null, mantle: null },
+  aaron: { robe: "#9a8556", robeShade: "#7c6a42", sleeve: "#8f7b4e", cloak: "#4b6a3c", mantle: "#5a7a42", sash: "#6e3a1e",
+           head: "#dccca6", headShade: "#c2b18a", stripe: "#6e3a1e", skin: "#ae7650", skinShade: "#8f5f3e",
+           beard: "#857e74", beardStreak: "#544b42", sandal: "#5e3c1f", rod: "#7a5226" }
+};
+PALETTES.silhouette = Object.fromEntries(Object.keys(PALETTES.older).map(k => [k, "#2a1a16"]));
+
+// Joint positions for each pose. Origin (0,0) is between the feet; Moses faces right.
+const POSES = {
+  standing:     { lean: 0,  sy: -215, head: [6, -252, 0],        armF: [[32,-210],[46,-160],[60,-122]],  armB: [[-32,-210],[-42,-160],[-44,-116]],  rod: { b: [66,-2],   t: [66,-305] },  feet: [[-18,0],[16,0]] },
+  walking:      { lean: 4,  sy: -215, head: [8, -252, -2],       armF: [[32,-210],[62,-172],[92,-146]],  armB: [[-32,-210],[-50,-166],[-60,-132]],  rod: { b: [114,-2],  t: [74,-305] },  feet: [[-26,0],[28,0]], stride: true },
+  fleeing:      { lean: 14, sy: -212, head: [10, -249, 6, true], armF: [[32,-208],[62,-192],[90,-186]],  armB: [[-32,-208],[-62,-186],[-92,-170]],  rod: null,                            feet: [[-50,0],[46,-6]], stride: true },
+  kneeling:     { kneel: true, sy: -150, head: [22, -180, 26],   armF: [[30,-146],[54,-110],[58,-80]],   armB: [[-28,-146],[-6,-112],[24,-104]] },
+  pleading:     { lean: -2, sy: -215, head: [4, -252, -10],      armF: [[32,-210],[74,-196],[100,-230]], armB: [[-32,-210],[-18,-162],[6,-150]],    rod: null,                            feet: [[-18,0],[16,0]] },
+  confronting:  { lean: -2, sy: -222, head: [6, -259, -3],       armF: [[32,-217],[64,-190],[86,-180]],  armB: [[-32,-217],[-42,-166],[-44,-120]],  rod: { b: [92,-2],   t: [92,-338] },  feet: [[-20,0],[20,0]] },
+  discouraged:  { lean: 5,  sy: -204, head: [14, -232, 24],      armF: [[30,-200],[40,-152],[54,-108]],  armB: [[-30,-200],[-34,-152],[-30,-110]],  rod: { b: [22,-2],   t: [112,-285] }, feet: [[-18,0],[16,0]] },
+  "rod-raised": { lean: -5, sy: -218, head: [8, -255, -8],       armF: [[32,-213],[78,-262],[120,-312]], armB: [[-32,-213],[-72,-204],[-112,-208]], rod: { b: [96,-250], t: [204,-530] }, feet: [[-24,0],[26,0]] },
+  rejoicing:    { lean: -3, sy: -215, head: [6, -254, -12],      armF: [[32,-210],[60,-262],[78,-318]],  armB: [[-32,-210],[-60,-262],[-74,-318]],  rod: { b: [72,-200], t: [90,-480] },  feet: [[-18,0],[18,0]] }
 };
 
+function drawArm(pts, sleeve, skin, w) {
+  const [a, b, c] = pts;
+  return `<path d="M${a} L${b} L${c}" stroke="${sleeve}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${c[0]}" cy="${c[1]}" r="9" fill="${skin}"/>`;
+}
+
+function drawRod(b, t, color) {
+  const dx = t[0] - b[0], dy = t[1] - b[1];
+  const L = Math.hypot(dx, dy);
+  const ang = Math.atan2(dx, -dy) * 180 / Math.PI;
+  return `<g transform="translate(${b[0]} ${b[1]}) rotate(${ang.toFixed(1)})"><path d="M0 0 L0 ${-L} q0 -26 20 -26 q18 0 18 18" stroke="${color}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-1 ${(-L * 0.25).toFixed(0)} L-1 ${(-L * 0.9).toFixed(0)}" stroke="#a5783f" stroke-width="2" opacity=".6"/></g>`;
+}
+
+function drawHead(pal, young, h) {
+  const [x, y, tilt = 0, back = false] = h;
+  const ink = "#2a1b14";
+  let s = `<g transform="translate(${x} ${y}) rotate(${tilt})${back ? " scale(-1 1)" : ""}">`;
+  if (!young) s += `<path d="M-20 -6 C-30 20 -34 40 -36 56 L-6 54 C-8 34 -8 20 -4 8 Z" fill="${pal.headShade}"/>`;
+  s += `<rect x="-7" y="12" width="16" height="22" rx="4" fill="${pal.skinShade}"/>`;
+  s += `<ellipse cx="4" cy="0" rx="19" ry="22" fill="${pal.skin}"/>`;
+  s += `<path d="M21 -5 Q28 3 21 7 Z" fill="${pal.skinShade}"/>`;
+  if (young) {
+    s += `<path d="M-12 6 Q-10 26 6 30 Q18 26 22 10 Q12 16 4 15 Q-4 14 -12 6 Z" fill="${pal.beard}"/>`;
+    s += `<path d="M-19 6 Q-24 -26 4 -25 Q24 -24 23 -9 Q10 -16 -4 -10 Q-10 -2 -10 8 Z" fill="${pal.hair}"/>`;
+    s += `<path d="M-20 -10 Q2 -22 24 -11" stroke="${pal.collar}" stroke-width="3.5" fill="none"/>`;
+  } else {
+    s += `<path d="M-13 4 Q-16 36 4 56 Q16 44 24 30 Q25 16 22 5 Q12 15 4 13 Q-5 13 -13 4 Z" fill="${pal.beard}"/>`;
+    s += `<path d="M3 18 Q5 34 6 48 M12 16 Q15 28 16 38" stroke="${pal.beardStreak}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M6 9 Q14 6 22 9" stroke="${pal.beardStreak}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M-25 8 C-30 -30 -4 -36 6 -34 C24 -32 28 -20 26 -9 L19 -11 C8 -18 -6 -14 -12 -4 C-15 2 -16 8 -16 12 Z" fill="${pal.head}"/>`;
+    s += `<path d="M-22 -16 Q2 -30 26 -14" stroke="${pal.stripe}" stroke-width="4.5" fill="none"/>`;
+  }
+  s += `<circle cx="13" cy="-4" r="2.4" fill="${ink}"/><path d="M8 -11 Q13 -13 18 -10" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
+
+/**
+ * drawMoses(pose, options) → SVG group markup for Moses.
+ * options: { age: "young" | "older", hasRod, sandals (kneeling only), palette }
+ */
+function drawMoses(pose, o = {}) {
+  const pz = POSES[pose] || POSES.standing;
+  const key = o.palette || (o.age === "young" ? "young" : "older");
+  const pal = PALETTES[key];
+  const young = key === "young";
+  const sy = pz.sy;
+  const out = [];
+  const sleeveF = young ? pal.skin : pal.sleeve;
+  const sleeveB = young ? pal.skinShade : pal.robeShade;
+  const armW = young ? 15 : 21;
+
+  if (o.hasRod && pz.kneel) out.push(drawRod([70, -6], [360, -16], pal.rod));
+  if (pal.cloak) {
+    out.push(pz.kneel
+      ? `<path class="cloak" d="M-28 ${sy} C-62 ${sy + 50} -84 -50 -96 -4 L-30 -4 Z" fill="${pal.cloak}"/>`
+      : `<path class="cloak" d="M-30 ${sy - 2} C-58 ${sy + 70} -72 -80 -78 -16 Q-52 -4 -26 -20 L4 ${sy + 6} Z" fill="${pal.cloak}"/>`);
+  }
+  out.push(drawArm(pz.armB, sleeveB, pal.skinShade, armW));
+
+  const hem = pz.kneel ? -4 : young ? -62 : pz.stride ? -36 : -12;
+  if (pz.kneel) {
+    out.push(`<ellipse cx="-72" cy="-8" rx="17" ry="7" fill="${pal.skinShade}"/>`);
+  } else {
+    pz.feet.forEach(([fx, fy], k) => {
+      const leg = hem < -16 ? `<path d="M${(fx * 0.3).toFixed(1)} ${hem - 14} L${fx + 3} ${fy - 8}" stroke="${pal.skin}" stroke-width="13" stroke-linecap="round"/>` : "";
+      out.push(`<g class="foot-${k}">${leg}<ellipse cx="${fx + 6}" cy="${fy - 5}" rx="16" ry="6" fill="${pal.sandal}"/><ellipse cx="${fx + 4}" cy="${fy - 9}" rx="11" ry="5" fill="${pal.skin}"/><path d="M${fx - 4} ${fy - 10} l14 0" stroke="${pal.sandal}" stroke-width="3"/></g>`);
+    });
+  }
+
+  let robeD;
+  if (pz.kneel) {
+    robeD = `M-30 ${sy} C-44 ${sy + 50} -62 -40 -64 -4 L72 -4 C74 -30 54 -54 26 -62 C32 -96 34 -124 30 ${sy} Z`;
+  } else {
+    const hw = young ? 44 : pz.stride ? 50 : 54;
+    robeD = `M-34 ${sy} C-44 ${sy + 80} -50 ${hem - 60} -${hw} ${hem} L${hw} ${hem} C50 ${hem - 60} 44 ${sy + 80} 34 ${sy} Z`;
+  }
+  out.push(`<path d="${robeD}" fill="${pal.robe}"/>`);
+  if (pz.kneel) {
+    out.push(`<path d="M12 -66 Q34 -42 62 -12" stroke="${pal.robeShade}" stroke-width="5" fill="none" opacity=".8"/>`);
+  } else {
+    out.push(`<path d="M12 ${sy + 30} Q20 ${(sy + hem) / 2} 24 ${hem - 2}" stroke="${pal.robeShade}" stroke-width="5" fill="none" opacity=".8"/><path d="M-12 ${sy + 40} Q-18 ${(sy + hem) / 2} -22 ${hem - 2}" stroke="${pal.robeShade}" stroke-width="4" fill="none" opacity=".6"/>`);
+  }
+
+  const wy = pz.kneel ? sy + 52 : sy + 96;
+  const [sx1, sx2] = pz.kneel ? [-48, 34] : [-41, 41];
+  out.push(`<path d="M${sx1} ${wy} Q0 ${wy + 8} ${sx2} ${wy} L${sx2} ${wy + 13} Q0 ${wy + 21} ${sx1} ${wy + 13} Z" fill="${pal.sash}"/>`);
+  if (!pz.kneel) out.push(`<path class="cloak" d="M14 ${wy + 12} l5 ${young ? 32 : 46} l11 -2 l-5 ${young ? -32 : -44} Z" fill="${pal.sash}"/>`);
+
+  if (pal.mantle) out.push(`<path d="M-37 ${sy + 2} Q0 ${sy - 12} 37 ${sy + 2} L33 ${sy + 36} Q0 ${sy + 58} -33 ${sy + 36} Z" fill="${pal.mantle}"/>`);
+  if (young) out.push(`<path d="M-30 ${sy + 2} Q0 ${sy + 44} 30 ${sy + 2}" stroke="${pal.collar}" stroke-width="12" fill="none"/><path d="M-25 ${sy + 13} Q0 ${sy + 44} 25 ${sy + 13}" stroke="${pal.collar2}" stroke-width="4" fill="none"/>`);
+
+  out.push(drawHead(pal, young, pz.head));
+  if (o.hasRod && pz.rod) out.push(drawRod(pz.rod.b, pz.rod.t, pal.rod));
+  if (o.sandals && pz.kneel) {
+    [[-160, -2], [-126, 0]].forEach(([x, y]) => out.push(`<ellipse cx="${x}" cy="${y - 4}" rx="16" ry="5" fill="${pal.sandal}"/><path d="M${x - 8} ${y - 8} q8 -8 16 0" stroke="${pal.sandal}" stroke-width="3" fill="none"/>`));
+  }
+  out.push(drawArm(pz.armF, sleeveF, pal.skin, armW));
+
+  return `<g class="idle${pose === "walking" ? " walking" : ""}"><g transform="rotate(${pz.lean || 0})">${out.join("")}</g></g>`;
+}
+
+/** drawAaron(pose, options) — same build as Moses, in green and brown. */
+function drawAaron(pose, o = {}) {
+  return drawMoses(pose, { ...o, age: "older", palette: "aaron" });
+}
+
+/** drawPharaoh() — seated on his throne, facing left. Origin is the floor. */
+function drawPharaoh() {
+  const skin = "#a86f48", shade = "#8a5838", gold = "#c99a3c", blue = "#24406a", linen = "#f1ead8";
+  return `<g class="pharaoh">
+    <rect x="-40" y="-380" width="130" height="380" rx="6" fill="#7d4f26"/>
+    <rect x="-40" y="-380" width="130" height="18" fill="${gold}"/>
+    <rect x="-96" y="-196" width="186" height="196" fill="${gold}"/>
+    <g fill="${blue}"><rect x="-96" y="-160" width="186" height="10"/><rect x="-96" y="-120" width="186" height="10"/><rect x="-96" y="-40" width="186" height="10"/></g>
+    <rect x="-84" y="-176" width="24" height="172" rx="8" fill="${skin}"/>
+    <ellipse cx="-86" cy="-6" rx="22" ry="7" fill="#6b4423"/>
+    <path d="M-100 -216 L32 -218 L32 -172 L-100 -170 Z" fill="${linen}"/>
+    <path d="M-44 -216 L-62 -172 M-20 -217 L-34 -172" stroke="#d9ceb4" stroke-width="3"/>
+    <path d="M-24 -218 L36 -218 L30 -322 L-20 -322 Z" fill="${skin}"/>
+    <path d="M30 -316 L52 -262 L74 -232" stroke="${shade}" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-34 -324 Q4 -258 44 -324 L34 -330 Q4 -284 -24 -330 Z" fill="${gold}"/>
+    <path d="M-26 -318 Q4 -272 36 -318" stroke="${blue}" stroke-width="5" fill="none"/>
+    <path d="M-12 -314 L-38 -252 L-86 -222" stroke="${skin}" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="-86" cy="-222" r="9" fill="${skin}"/>
+    <rect x="-34" y="-270" width="12" height="10" fill="${gold}" transform="rotate(-20 -28 -265)"/>
+    <rect x="-6" y="-350" width="18" height="30" fill="${shade}"/>
+    <path d="M-22 -390 Q4 -410 28 -392 L46 -322 L20 -320 L16 -370 Q4 -378 -14 -372 Z" fill="${gold}"/>
+    <g stroke="${blue}" stroke-width="4" fill="none"><path d="M24 -380 L40 -376"/><path d="M28 -364 L42 -360"/><path d="M30 -348 L44 -344"/><path d="M32 -332 L46 -328"/></g>
+    <ellipse cx="-2" cy="-368" rx="18" ry="22" fill="${skin}"/>
+    <path d="M-19 -370 Q-27 -362 -18 -357 Z" fill="${shade}"/>
+    <path d="M-16 -374 L-2 -374" stroke="#1a1410" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-18 -381 L-4 -383" stroke="#1a1410" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-14 -360 L-4 -360" stroke="#6b3a28" stroke-width="2"/>
+    <rect x="-12" y="-350" width="8" height="22" rx="3" fill="#2a1d14"/>
+    <path d="M-20 -392 Q4 -412 28 -394 L26 -384 Q4 -400 -18 -382 Z" fill="${gold}"/>
+    <path d="M-18 -392 L22 -400" stroke="${blue}" stroke-width="4"/>
+    <path d="M-14 -372 L-22 -318 L-6 -318 L0 -366 Z" fill="${gold}"/>
+    <g stroke="${blue}" stroke-width="3"><path d="M-16 -356 L-2 -356"/><path d="M-18 -342 L-4 -342"/><path d="M-20 -328 L-6 -328"/></g>
+    <path d="M-20 -398 q-8 -6 -4 -14 q8 2 6 12 Z" fill="${gold}" stroke="#7a5320" stroke-width="1.5"/>
+  </g>`;
+}
+
+/** A simple silhouette person, used for crowds. */
+function drawPerson(x, y, h, o = {}) {
+  const r = h * 0.1, sw = h * 0.12, bw = h * 0.18;
+  const hy = y - h + r, shY = hy + r + h * 0.04;
+  let s = `<g${o.cls ? ` class="${o.cls}"` : ""}${o.style ? ` style="${o.style}"` : ""}>`;
+  s += `<circle cx="${x}" cy="${hy}" r="${r}"/>`;
+  s += `<path d="M${x - sw} ${shY} Q${x} ${shY - h * 0.03} ${x + sw} ${shY} L${x + bw} ${y} L${x - bw} ${y} Z"/>`;
+  if (o.armsUp) s += `<path d="M${x - sw * 0.8} ${shY + 3} L${x - sw * 1.9} ${shY - h * 0.3} M${x + sw * 0.8} ${shY + 3} L${x + sw * 1.9} ${shY - h * 0.3}" stroke="${o.color}" stroke-width="${h * 0.06}" stroke-linecap="round"/>`;
+  if (o.carry === "bricks") s += `<rect x="${x - h * 0.13}" y="${hy - r - h * 0.1}" width="${h * 0.26}" height="${h * 0.1}" fill="#a24a29"/>`;
+  if (o.carry === "straw") s += `<ellipse cx="${x + 2}" cy="${hy - r - h * 0.04}" rx="${h * 0.24}" ry="${h * 0.07}" fill="#d9b25a"/>`;
+  return s + `</g>`;
+}
+
+/** drawCrowd(opts) — a row of silhouettes (families, laborers, dancers). */
+function drawCrowd(o) {
+  const R = rng(o.seed || 1);
+  let s = `<g fill="${o.color}"${o.cls ? ` class="${o.cls}"` : ""}>`;
+  for (let k = 0; k < o.n; k++) {
+    const t = o.n === 1 ? 0.5 : k / (o.n - 1);
+    const x = o.x0 + (o.x1 - o.x0) * t + (R() - 0.5) * (o.jitter || 0);
+    const kid = o.kids && R() < 0.28;
+    const h = o.h * (kid ? 0.6 : 0.9 + R() * 0.2);
+    s += drawPerson(Math.round(x), o.y + (R() - 0.5) * (o.dy || 0), h, { ...o, cls: o.each || "", style: o.each ? `animation-delay:${(-R() * 2).toFixed(2)}s` : "" });
+  }
+  return s + `</g>`;
+}
+
+/** Egyptian taskmaster silhouette with a raised whip (scene 1 only, kept distant). */
+function drawTaskmaster(x, y, h, color) {
+  const r = h * 0.1;
+  return `<g fill="${color}">
+    <circle cx="${x}" cy="${y - h + r}" r="${r}"/>
+    <path d="M${x - h * 0.12} ${y - h * 0.78} L${x + h * 0.12} ${y - h * 0.78} L${x + h * 0.1} ${y - h * 0.42} L${x - h * 0.1} ${y - h * 0.42} Z"/>
+    <path d="M${x - h * 0.14} ${y - h * 0.45} L${x + h * 0.16} ${y - h * 0.45} L${x + h * 0.22} ${y - h * 0.2} L${x - h * 0.18} ${y - h * 0.2} Z"/>
+    <path d="M${x - h * 0.07} ${y - h * 0.2} L${x - h * 0.12} ${y} M${x + h * 0.08} ${y - h * 0.2} L${x + h * 0.15} ${y}" stroke="${color}" stroke-width="${h * 0.07}" stroke-linecap="round"/>
+    <path d="M${x + h * 0.05} ${y - h * 0.74} L${x - h * 0.12} ${y - h * 1.0}" stroke="${color}" stroke-width="${h * 0.06}" stroke-linecap="round"/>
+    <path d="M${x - h * 0.12} ${y - h * 1.0} Q${x + h * 0.2} ${y - h * 1.28} ${x + h * 0.46} ${y - h * 0.92}" stroke="${color}" stroke-width="${h * 0.022}" fill="none"/>
+  </g>`;
+}
+
+/** Miriam with her timbrel (Exodus 15:20). */
+function drawMiriam(x, y, s = 1.05) {
+  const skin = "#b07a52", robe = "#a8482a", veil = "#efe3c6";
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g class="dance">
+    <path d="M-26 -200 C-38 -130 -52 -60 -58 0 L58 0 C52 -60 38 -130 26 -200 Z" fill="${robe}"/>
+    <path d="M-42 -112 Q0 -102 42 -112 L44 -100 Q0 -90 -44 -100 Z" fill="#d9b25a"/>
+    ${drawArm([[-22, -196], [-46, -236], [-52, -280]], "#8e3b22", skin, 18)}
+    <g transform="translate(0 -224)">
+      <path d="M-22 -4 C-30 -32 -2 -38 6 -36 C24 -34 28 -18 24 -4 L28 40 L-30 40 Z" fill="${veil}"/>
+      <ellipse cx="4" cy="0" rx="17" ry="20" fill="${skin}"/>
+      <circle cx="12" cy="-4" r="2.2" fill="#2a1b14"/>
+      <path d="M-20 -6 C-22 -26 -2 -32 6 -30 C20 -28 24 -18 22 -10 C10 -18 -6 -16 -14 -4 Z" fill="${veil}"/>
+    </g>
+    ${drawArm([[22, -196], [46, -236], [54, -280]], robe, skin, 18)}
+    <g class="timbrel"><circle cx="58" cy="-298" r="24" fill="#d9b25a" stroke="#7a5320" stroke-width="4"/><circle cx="38" cy="-292" r="4" fill="#ece4d0"/><circle cx="78" cy="-304" r="4" fill="#ece4d0"/><circle cx="58" cy="-322" r="4" fill="#ece4d0"/></g>
+  </g></g>`;
+}
+
+/* ---------- Scenery helpers ---------- */
+
+function drawPalm(x, y, h, leaf = "#5a7330", trunk = "#7a5a35") {
+  const tx = x + h * 0.08, ty = y - h, k = h / 260;
+  const fr = [[-120, 20], [-90, 62], [-40, 84], [120, 24], [92, 64], [40, 86], [-62, -30], [64, -26]]
+    .map(([dx, dy]) => { dx *= k; dy *= k; return `<path d="M${tx} ${ty} Q${tx + dx * 0.5} ${ty + dy * 0.2 - 40 * k} ${tx + dx} ${ty + dy} Q${tx + dx * 0.55} ${ty + dy * 0.2 - 12 * k} ${tx} ${ty} Z" fill="${leaf}"/>`; }).join("");
+  return `<path d="M${x} ${y} Q${x - h * 0.06} ${y - h * 0.5} ${tx} ${ty}" stroke="${trunk}" stroke-width="${h * 0.055}" fill="none" stroke-linecap="round"/>${fr}`;
+}
+
+function drawBrickStack(x, y, cols, rows) {
+  let s = "";
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols - (r % 2); c++) {
+    s += `<rect x="${x + c * 36 + (r % 2 ? 18 : 0)}" y="${y - (r + 1) * 18}" width="34" height="16" rx="2" fill="${(r + c) % 2 ? "#b5532f" : "#a64a2b"}" stroke="#7a3518" stroke-width="1.5"/>`;
+  }
+  return s;
+}
+
+function drawSheep(x, y, s = 1, flip = false) {
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
+    <g stroke="#3a2e28" stroke-width="5" stroke-linecap="round"><path d="M-20 -18 L-20 0"/><path d="M-6 -16 L-6 0"/><path d="M14 -18 L14 0"/><path d="M24 -18 L26 0"/></g>
+    <g fill="#efe7d6"><ellipse cx="0" cy="-34" rx="36" ry="22"/><circle cx="-22" cy="-44" r="14"/><circle cx="0" cy="-52" r="15"/><circle cx="20" cy="-46" r="13"/></g>
+    <ellipse cx="40" cy="-24" rx="12" ry="9" fill="#3a2e28"/><ellipse cx="34" cy="-32" rx="6" ry="3" fill="#3a2e28"/>
+  </g>`;
+}
+
+function flameStack(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path class="flame" d="M0 0 C-24 -14 -20 -50 0 -84 C20 -50 24 -14 0 0 Z" fill="#e8742a"/><path class="flame b" d="M0 0 C-13 -10 -11 -32 0 -54 C11 -32 13 -10 0 0 Z" fill="#f6c14b"/><path d="M0 0 C-6 -6 -5 -16 0 -26 C5 -16 6 -6 0 0 Z" fill="#fff3c4"/></g>`;
+}
+
+/** The bush that "burned with fire, and the bush was not consumed" (Exodus 3:2). */
+function drawBurningBush(x, y, s) {
+  const leaves = [[-50, -110, 24], [-22, -140, 26], [12, -150, 26], [46, -124, 24], [-64, -76, 22], [70, -86, 22], [0, -98, 26], [-30, -66, 20], [34, -64, 20]];
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="-130" rx="230" ry="190" fill="url(#rGlow)" class="glowpulse"/>
+    <g stroke="#4a3a22" stroke-width="7" stroke-linecap="round" fill="none"><path d="M0 0 L0 -60 L-50 -120"/><path d="M0 -60 L50 -130"/><path d="M0 -40 L-70 -80"/><path d="M0 -50 L74 -90"/><path d="M0 -60 L6 -150"/></g>
+    ${flameStack(-46, -120, 1)}${flameStack(10, -150, 1.2)}${flameStack(52, -128, .95)}${flameStack(-70, -84, .8)}${flameStack(74, -92, .8)}
+    ${leaves.map(([lx, ly, r], k) => `<circle cx="${lx}" cy="${ly}" r="${r}" fill="${k % 2 ? "#4f6b2b" : "#64843a"}"/>`).join("")}
+    ${flameStack(-14, -96, .6)}${flameStack(30, -74, .55)}
+  </g>`;
+}
+
+function drawTorch(x, y) {
+  return `<g transform="translate(${x} ${y})"><circle cx="0" cy="-30" r="120" fill="url(#rWarm)" class="glowpulse"/><rect x="-5" y="0" width="10" height="80" fill="#5b3d22"/><path d="M-24 0 L24 0 L15 20 L-15 20 Z" fill="#8a6a3a"/>${flameStack(0, 2, .8)}</g>`;
+}
+
+function glyphBand(y, x0, x1, h) {
+  const g = "#d9b25a";
+  let s = `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" fill="#24406a"/><rect x="${x0}" y="${y}" width="${x1 - x0}" height="3" fill="${g}"/><rect x="${x0}" y="${y + h - 3}" width="${x1 - x0}" height="3" fill="${g}"/>`;
+  for (let x = x0 + 22, k = 0; x < x1 - 20; x += 36, k++) {
+    const cy = y + h / 2;
+    switch (k % 6) {
+      case 0: s += `<circle cx="${x}" cy="${cy}" r="${h * 0.18}" fill="${g}"/>`; break;
+      case 1: s += `<rect x="${x - 4}" y="${cy - h * 0.3}" width="8" height="${h * 0.6}" fill="${g}"/>`; break;
+      case 2: s += `<path d="M${x - 9} ${cy + h * 0.25} L${x} ${cy - h * 0.28} L${x + 9} ${cy + h * 0.25} Z" fill="${g}"/>`; break;
+      case 3: s += `<path d="M${x - 11} ${cy} q5.5 -8 11 0 t11 0" stroke="${g}" stroke-width="3" fill="none"/>`; break;
+      case 4: s += `<ellipse cx="${x}" cy="${cy}" rx="10" ry="${h * 0.16}" fill="none" stroke="${g}" stroke-width="3"/>`; break;
+      default: s += `<path d="M${x - 8} ${cy - h * 0.25} h16 M${x} ${cy - h * 0.25} v${h * 0.5}" stroke="${g}" stroke-width="3"/>`;
+    }
+  }
+  return s;
+}
+
+function drawColumn(x, top, bottom, w) {
+  const hw = w / 2;
+  let s = `<rect x="${x - hw}" y="${top + 40}" width="${w}" height="${bottom - top - 40}" fill="#e8d3a2"/>`;
+  s += `<rect x="${x + hw * 0.35}" y="${top + 40}" width="${hw * 0.65}" height="${bottom - top - 40}" fill="#d3b986"/>`;
+  [[top + 70, "#24406a"], [top + 86, "#b5532f"], [top + 98, "#c99a3c"], [bottom - 72, "#c99a3c"], [bottom - 58, "#24406a"]]
+    .forEach(([yy, c]) => s += `<rect x="${x - hw}" y="${yy}" width="${w}" height="10" fill="${c}"/>`);
+  s += `<rect x="${x - 10}" y="${top + 130}" width="20" height="${bottom - top - 230}" fill="#24406a" opacity=".3"/>`;
+  s += `<path d="M${x - hw} ${top + 40} Q${x - w * 0.95} ${top + 8} ${x - w * 0.85} ${top} L${x + w * 0.85} ${top} Q${x + w * 0.95} ${top + 8} ${x + hw} ${top + 40} Z" fill="#3f7a64"/>`;
+  s += `<path d="M${x - w * 0.6} ${top + 4} L${x - w * 0.4} ${top + 36} M${x} ${top + 4} L${x} ${top + 38} M${x + w * 0.6} ${top + 4} L${x + w * 0.4} ${top + 36}" stroke="#c99a3c" stroke-width="4"/>`;
+  s += `<rect x="${x - w * 0.7}" y="${top - 22}" width="${w * 1.4}" height="24" fill="#d9c18e"/>`;
+  s += `<rect x="${x - hw - 10}" y="${bottom - 14}" width="${w + 20}" height="14" fill="#c9ae7c"/>`;
+  return s;
+}
+
+function drawHouse(x, y, w, h, o = {}) {
+  const wall = o.wall || "#b4835a", dark = o.dark || "#7a5236";
+  const dw = w * 0.2, dh = h * 0.55, dx = x + w * 0.55;
+  const lightFill = o.lit ? "#ffcf6b" : "#3b2618";
+  let s = `<g>`;
+  if (o.lit) s += `<ellipse cx="${dx + dw / 2}" cy="${y - dh / 2}" rx="${w * 0.6}" ry="${h * 0.7}" fill="url(#rWarm)" class="glowpulse"/>`;
+  s += `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="${wall}"/>`;
+  s += `<rect x="${x - 6}" y="${y - h - 10}" width="${w + 12}" height="12" fill="${dark}"/>`;
+  for (let k = 0; k < 5; k++) s += `<rect x="${x + 10 + k * (w - 26) / 4}" y="${y - h + 2}" width="6" height="7" fill="#5b3d22"/>`;
+  s += `<rect x="${x + w * 0.04}" y="${y - h * 0.5}" width="${w * 0.92}" height="2" fill="${dark}" opacity=".35"/>`;
+  s += `<rect x="${dx}" y="${y - dh}" width="${dw}" height="${dh}" fill="${lightFill}"/>`;
+  s += `<rect x="${x + w * 0.16}" y="${y - h * 0.72}" width="${w * 0.14}" height="${h * 0.16}" fill="${lightFill}"/>`;
+  if (o.marked) {
+    const red = "#c8321f", wood = "#9a6b3c", pw = 20, lh = 26;
+    s += `<rect x="${dx - pw}" y="${y - dh - lh}" width="${dw + pw * 2}" height="${lh}" fill="${wood}"/>`;
+    s += `<rect x="${dx - pw}" y="${y - dh}" width="${pw}" height="${dh}" fill="${wood}"/><rect x="${dx + dw}" y="${y - dh}" width="${pw}" height="${dh}" fill="${wood}"/>`;
+    s += `<path d="M${dx - 6} ${y - dh - lh + 6} Q${dx + dw / 2} ${y - dh - lh - 2} ${dx + dw + 6} ${y - dh - lh + 6} Q${dx + dw * 0.8} ${y - dh - 2} ${dx + dw / 2} ${y - dh - 6} Q${dx + dw * 0.2} ${y - dh} ${dx - 6} ${y - dh - lh + 6} Z" fill="${red}"/>`;
+    [dx - pw, dx + dw].forEach(px => s += `<path d="M${px + 3} ${y - dh * 0.92} Q${px + pw / 2} ${y - dh * 1.0} ${px + pw - 3} ${y - dh * 0.92} Q${px + pw - 1} ${y - dh * 0.6} ${px + pw / 2} ${y - dh * 0.5} Q${px + 1} ${y - dh * 0.62} ${px + 3} ${y - dh * 0.92} Z" fill="${red}"/>`);
+  }
+  return s + `</g>`;
+}
+
+function drawFrog(x, y, s, delay) {
+  return `<g class="frog" style="animation-delay:${delay}s"><g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-16 -4 q-12 6 -4 8 M16 -4 q12 6 4 8" stroke="#4c6a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-10" rx="17" ry="11" fill="#5d7f2e"/><circle cx="-7" cy="-20" r="5.5" fill="#6d8f3a"/><circle cx="7" cy="-20" r="5.5" fill="#6d8f3a"/>
+    <circle cx="-7" cy="-21" r="2.2" fill="#1a1a10"/><circle cx="7" cy="-21" r="2.2" fill="#1a1a10"/></g></g>`;
+}
+
+function drawChariot(x, y, s, col) {
+  return `<g transform="translate(${x} ${y}) scale(${s})" fill="${col}">
+    <path d="M-44 -34 L0 -34 L4 -12 L-44 -12 Z"/><circle cx="-22" cy="-8" r="15" fill="none" stroke="${col}" stroke-width="4"/>
+    <circle cx="-16" cy="-52" r="7"/><rect x="-21" y="-46" width="10" height="14"/>
+    <path d="M4 -24 L58 -28 L70 -48 L80 -44 L72 -22 L68 0 L61 0 L59 -16 L24 -16 L21 0 L14 0 L12 -18 Z"/>
+  </g>`;
+}
+
+function stars(n, seed, yMax) {
+  const R = rng(seed);
+  let s = "";
+  for (let k = 0; k < n; k++) s += `<circle class="star" cx="${(R() * 1600).toFixed(0)}" cy="${(R() * yMax).toFixed(0)}" r="${(0.8 + R() * 1.8).toFixed(1)}" fill="#fff8e0" style="animation-delay:${(-R() * 3).toFixed(2)}s"/>`;
+  return s;
+}
+
+const beat = (name, body) => `<g class="beat" data-beat="${name}">${body}</g>`;
+
+/* ---------- Scene backgrounds (sky → far → mid → foreground) ---------- */
+
+function drawScene1Background() {
+  const egypt = `
+    <rect width="1600" height="900" fill="url(#gSkyEgypt)"/>
+    <circle cx="1240" cy="160" r="62" fill="#fff4cf" opacity=".9"/>
+    <polygon points="640,610 720,520 800,610" fill="#e2c48f"/>
+    <polygon points="820,610 990,400 1160,610" fill="#dcb97f"/><polygon points="990,400 1160,610 990,610" fill="#c7a066"/>
+    <polygon points="1120,610 1220,486 1320,610" fill="#d6b47b"/><polygon points="1220,486 1320,610 1220,610" fill="#c09a62"/>
+    <rect y="600" width="1600" height="300" fill="#dcbd86"/>
+    <path d="M0 640 Q400 620 800 645 T1600 635 L1600 900 L0 900 Z" fill="#d4b179"/>
+    ${drawPalm(240, 700, 280)}${drawPalm(320, 690, 220)}${drawPalm(1470, 700, 260)}
+    ${drawBrickStack(920, 712, 6, 4)}${drawBrickStack(1060, 700, 5, 3)}
+    ${drawCrowd({ x0: 690, x1: 880, y: 712, n: 5, h: 70, color: "#6a4630", seed: 3, jitter: 20, carry: "bricks" })}
+    ${drawTaskmaster(1250, 716, 100, "#4a3020")}
+    <g fill="#4a3020" transform="rotate(30 1322 716)">${drawPerson(1322, 716, 66)}</g>
+    <path d="M0 760 Q500 740 900 770 T1600 760 L1600 900 L0 900 Z" fill="url(#gSand)"/>
+    <ellipse cx="1150" cy="820" rx="120" ry="18" fill="#8f6a44" opacity=".6"/>
+    <g stroke="#c99a3c" stroke-width="3" stroke-linecap="round"><path d="M230 850 l16 -14"/><path d="M252 852 l6 -18"/><path d="M1380 860 l14 -16"/></g>`;
+  const midian = `
+    <rect width="1600" height="900" fill="url(#gDusk)"/>
+    ${stars(26, 4, 260)}
+    <circle cx="1180" cy="590" r="80" fill="#f8c56c" opacity=".9"/>
+    <path d="M0 600 L120 600 L160 520 L380 520 L420 600 L900 600 L940 540 L1100 540 L1130 600 L1600 600 L1600 900 L0 900 Z" fill="#5a3b55"/>
+    <path d="M0 680 Q300 610 640 670 T1300 650 T1600 660 L1600 900 L0 900 Z" fill="#9c6a4c"/>
+    ${drawPalm(1340, 780, 230, "#3f4f2a", "#4d3a28")}
+    <path d="M0 780 Q400 740 800 790 T1600 770 L1600 900 L0 900 Z" fill="#7b4f37"/>
+    <g transform="translate(1180 800)">
+      <rect x="-70" y="-80" width="140" height="80" fill="#8b7563"/>
+      <g stroke="#6e5b4b" stroke-width="3"><path d="M-70 -54 H70 M-70 -28 H70 M-30 -80 V-54 M20 -80 V-54 M-4 -54 V-28 M44 -54 V-28 M-40 -28 V0 M10 -28 V0"/></g>
+      <ellipse cx="0" cy="-80" rx="70" ry="16" fill="#9c8572"/><ellipse cx="0" cy="-80" rx="56" ry="10" fill="#2a1d22"/>
+      <rect x="-62" y="-200" width="10" height="124" fill="#4d321d"/><rect x="52" y="-200" width="10" height="124" fill="#4d321d"/><rect x="-70" y="-206" width="140" height="10" fill="#4d321d"/>
+      <line x1="0" y1="-196" x2="0" y2="-130" stroke="#c9a876" stroke-width="3"/><path d="M-14 -130 L14 -130 L10 -106 L-10 -106 Z" fill="#6b4423"/>
+    </g>`;
+  return beat("egypt", egypt) + beat("midian", midian);
+}
+
+function horebLand(near) {
+  const m = near
+    ? `<path d="M0 560 L260 360 L480 250 L640 300 L860 140 L1040 260 L1260 220 L1600 420 L1600 900 L0 900 Z" fill="#9f8670"/><path d="M860 140 L1040 260 L960 400 L780 500 L700 430 Z" fill="#8a725d" opacity=".7"/>`
+    : `<path d="M0 600 L220 470 L420 330 L560 380 L760 210 L900 300 L1080 250 L1300 380 L1600 470 L1600 900 L0 900 Z" fill="#9f8670"/><path d="M760 210 L900 300 L840 420 L700 520 L600 470 Z" fill="#8a725d" opacity=".7"/>`;
+  return `<rect width="1600" height="900" fill="url(#gHoreb)"/>${m}
+    <path d="M0 ${near ? 660 : 700} Q300 ${near ? 590 : 620} 700 ${near ? 640 : 670} T1600 ${near ? 610 : 640} L1600 900 L0 900 Z" fill="#b59a73"/>
+    <ellipse cx="180" cy="${near ? 760 : 780}" rx="62" ry="26" fill="#8f7861"/><ellipse cx="1450" cy="760" rx="72" ry="30" fill="#8f7861"/>
+    <path d="M0 ${near ? 770 : 790} Q500 ${near ? 740 : 760} 900 ${near ? 780 : 800} T1600 ${near ? 770 : 790} L1600 900 L0 900 Z" fill="#c8ab7d"/>
+    <ellipse cx="760" cy="${near ? 845 : 830}" rx="40" ry="14" fill="#9f8670"/>`;
+}
+
+function drawScene2Background() {
+  return beat("horeb", `${horebLand(false)}
+    ${drawSheep(290, 770, .9)}${drawSheep(380, 800, 1.05, true)}${drawSheep(240, 850, 1.1)}${drawSheep(960, 745, .75)}
+    <ellipse cx="1180" cy="620" rx="560" ry="420" fill="url(#rWarm)" opacity=".35"/>
+    ${drawBurningBush(1180, 810, 1.25)}
+    <text class="iam" x="800" y="170" text-anchor="middle" font-family="Cinzel, 'Times New Roman', serif" font-weight="700" font-size="88" letter-spacing="10" fill="#fff6d8" filter="url(#fGlow)">I AM THAT I AM</text>`);
+}
+
+function drawScene3Background() {
+  return beat("horeb-near", `${horebLand(true)}
+    ${drawSheep(230, 800, .85, true)}
+    <ellipse cx="1330" cy="600" rx="620" ry="460" fill="url(#rWarm)" opacity=".4"/>
+    ${drawBurningBush(1340, 840, 1.75)}
+    <g transform="translate(880 818)">
+      <g class="rodlay"><path d="M-140 0 L130 -8 q24 -2 26 -24 q0 -16 -14 -14" stroke="#7a5226" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+      <g class="serpent"><g class="wiggle">
+        <path d="M-140 -6 C-100 -40 -60 30 -20 -6 C20 -40 60 30 100 -6 Q120 -20 134 -22" stroke="#5f6b2e" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <path d="M-110 -18 C-80 -30 -60 10 -30 -6" stroke="#7f8c44" stroke-width="4" fill="none" opacity=".7"/>
+        <ellipse cx="142" cy="-24" rx="17" ry="11" fill="#5f6b2e"/><circle cx="148" cy="-28" r="2.6" fill="#f6ecd6"/>
+        <path d="M158 -22 l12 2 m-12 -2 l12 -5" stroke="#9e2b1e" stroke-width="2"/>
+      </g></g>
+    </g>`);
+}
+
+function drawScene4Background() {
+  let floor = "";
+  for (let k = -2; k <= 12; k++) floor += `<path d="M${k * 160} 770 L${(k * 160 - 800) * 1.7 + 800} 900" stroke="#8f7049" stroke-width="2"/>`;
+  const throne = `
+    <rect width="1600" height="900" fill="url(#gWall)"/>
+    ${glyphBand(150, 0, 1600, 44)}
+    ${glyphBand(560, 0, 1600, 30)}
+    <rect y="770" width="1600" height="130" fill="#a8875c"/>${floor}
+    <path d="M0 820 H1600 M0 860 H1600" stroke="#8f7049" stroke-width="2"/>
+    ${drawColumn(140, 120, 770, 110)}${drawColumn(380, 120, 770, 96)}${drawColumn(960, 120, 770, 96)}${drawColumn(1470, 120, 770, 110)}
+    ${drawTorch(260, 430)}${drawTorch(1330, 430)}
+    <rect x="1020" y="734" width="390" height="38" fill="#8f6f48"/><rect x="1000" y="768" width="430" height="20" fill="#7d5f3c"/>
+    <g transform="translate(1215 736) scale(1.12)">${drawPharaoh()}</g>`;
+  const field = `
+    <rect width="1600" height="900" fill="url(#gHot)"/>
+    <circle cx="1300" cy="150" r="90" fill="#fff6dc" opacity=".85"/>
+    <polygon points="980,600 1080,480 1180,600" fill="#e0c28c"/><polygon points="1080,480 1180,600 1080,600" fill="#cfae76"/>
+    <rect x="200" y="560" width="520" height="44" fill="#d8b780"/><g fill="#cfae76">${[0, 1, 2, 3, 4, 5, 6].map(k => `<rect x="${206 + k * 74}" y="546" width="30" height="16"/>`).join("")}</g>
+    <rect y="600" width="1600" height="300" fill="#d8b57c"/>
+    <g class="trudge">${drawCrowd({ x0: 820, x1: 1380, y: 676, n: 6, h: 96, color: "#6a4630", seed: 5, jitter: 40, carry: "straw" })}</g>
+    <ellipse cx="1360" cy="700" rx="80" ry="22" fill="#d9b25a"/><ellipse cx="1430" cy="720" rx="60" ry="18" fill="#cda349"/>
+    ${drawBrickStack(880, 720, 7, 5)}${drawBrickStack(1150, 726, 5, 3)}${drawBrickStack(180, 724, 4, 3)}
+    <path d="M0 760 Q500 745 900 770 T1600 760 L1600 900 L0 900 Z" fill="url(#gSand)"/>
+    <ellipse cx="1060" cy="820" rx="130" ry="20" fill="#8f6a44" opacity=".55"/>
+    <g fill="#a64a2b"><rect x="1240" y="840" width="34" height="16" rx="2"/><rect x="1290" y="852" width="34" height="16" rx="2" transform="rotate(12 1307 860)"/><rect x="300" y="860" width="34" height="16" rx="2"/></g>`;
+  return beat("throne", throne) + beat("brickfield", field);
+}
+
+function riverside(nileClass) {
+  return `<rect width="1600" height="900" fill="url(#gSkyEgypt)"/>
+    <circle cx="300" cy="150" r="56" fill="#fff4cf" opacity=".85"/>
+    <g fill="#d2b27c"><rect x="860" y="520" width="200" height="80"/><rect x="900" y="490" width="120" height="30"/><rect x="1120" y="540" width="140" height="60"/><polygon points="1300,600 1312,450 1324,600"/></g>
+    ${drawPalm(780, 600, 150, "#6d8a46")}${drawPalm(1400, 600, 170, "#6d8a46")}
+    <rect y="590" width="1600" height="60" fill="#cdb07a"/>
+    <path class="${nileClass}" d="M0 640 Q400 625 800 645 T1600 635 L1600 735 Q1200 750 800 730 T0 742 Z" fill="#3d6f9e"/>
+    <g stroke="#6b7a3a" stroke-width="4" stroke-linecap="round">${[60, 90, 120, 1420, 1450, 1490, 1530].map((x, k) => `<path d="M${x} 760 L${x + (k % 2 ? 8 : -6)} ${690 - (k % 3) * 20}"/>`).join("")}</g>
+    <path d="M0 740 Q400 725 800 745 T1600 735 L1600 900 L0 900 Z" fill="url(#gSand)"/>`;
+}
+
+function landOfGoshen(lit) {
+  return `${drawHouse(150, 690, 140, 104, { wall: "#c9a46c" })}${drawHouse(320, 700, 170, 126, { wall: "#c4a068" })}
+    ${drawPalm(870, 700, 200, "#5f7a36")}
+    <g${lit ? ' class="lit"' : ""}>${drawHouse(940, 700, 150, 112, { lit })}${drawHouse(1130, 710, 190, 136, { lit })}${drawHouse(1350, 700, 140, 104, { lit })}</g>`;
+}
+
+function drawScene5Background() {
+  const R = rng(9);
+  let frogs = "";
+  for (let k = 0; k < 16; k++) frogs += drawFrog((150 + R() * 1300).toFixed(0), (775 + R() * 105).toFixed(0), (1.2 + R() * 0.7).toFixed(2), (-R() * 1.7).toFixed(2));
+  let flies = "";
+  for (let k = 0; k < 70; k++) flies += `<circle class="fly" cx="${(130 + R() * 380).toFixed(0)}" cy="${(480 + R() * 220).toFixed(0)}" r="${(2 + R() * 2).toFixed(1)}" fill="#2a2016" style="animation-delay:${(-R()).toFixed(2)}s; animation-duration:${(0.4 + R() * 0.5).toFixed(2)}s"/>`;
+  const plainLand = `<rect width="1600" height="900" fill="url(#gSkyEgypt)"/><rect y="640" width="1600" height="260" fill="#d6b47b"/>
+    <path d="M0 760 Q400 740 800 765 T1600 755 L1600 900 L0 900 Z" fill="url(#gSand)"/>`;
+  const flyScene = `${plainLand}${landOfGoshen(false)}${drawSheep(1040, 780, .7)}${drawSheep(1300, 790, .75, true)}${flies}`;
+  const dark = `${plainLand}${landOfGoshen(false)}
+    <rect class="veil" width="1600" height="900" fill="#02040a"/>
+    <g class="lit"><ellipse cx="1170" cy="640" rx="380" ry="200" fill="url(#rWarm)" opacity=".55"/></g>
+    ${`<g class="lit">${drawHouse(940, 700, 150, 112, { lit: true, wall: "#8d6a4c" })}${drawHouse(1130, 710, 190, 136, { lit: true, wall: "#8d6a4c" })}${drawHouse(1350, 700, 140, 104, { lit: true, wall: "#8d6a4c" })}</g>`}`;
+  const passover = `
+    <rect width="1600" height="900" fill="url(#gNight)"/>${stars(60, 12, 420)}
+    <circle cx="1300" cy="150" r="150" fill="url(#rMoon)"/><circle cx="1300" cy="150" r="46" fill="#f3ecd2"/>
+    <g fill="#141b30">${drawHouse(80, 690, 160, 110, { wall: "#141b30", dark: "#0e1424" })}${drawHouse(300, 700, 120, 90, { wall: "#141b30", dark: "#0e1424" })}</g>
+    <rect y="690" width="1600" height="210" fill="#2c2620"/>
+    <path d="M0 760 Q500 745 900 770 T1600 760 L1600 900 L0 900 Z" fill="#3e3326"/>
+    ${drawHouse(880, 800, 440, 300, { lit: true, marked: true, wall: "#7f6046", dark: "#4f3a2a" })}
+    <rect x="880" y="500" width="440" height="300" fill="#1d2a4a" opacity=".18"/>`;
+  return beat("blood", riverside("nile")) + beat("frogs", riverside("") + frogs) + beat("flies", flyScene) + beat("darkness", dark) + beat("passover", passover);
+}
+
+function drawScene6Background() {
+  const shore = `
+    <rect width="1600" height="900" fill="url(#gNight)"/>${stars(70, 21, 460)}
+    <path d="M0 590 L180 556 L520 546 L720 586 L860 602 L860 640 L0 640 Z" fill="#34395a"/>
+    ${[[250, 552], [330, 550], [410, 548], [490, 550]].map(([x, y]) => drawChariot(x, y, .5, "#070a14")).join("")}
+    <path d="M760 610 Q1100 590 1600 600 L1600 900 L860 900 Q820 760 760 610 Z" fill="url(#gSea)"/>
+    <g stroke="#6f9cc4" stroke-width="3" fill="none" opacity=".5"><path d="M960 660 q40 -10 80 0 t80 0"/><path d="M1200 700 q40 -10 80 0 t80 0"/><path d="M1000 780 q40 -10 80 0 t80 0"/><path d="M1320 820 q40 -10 80 0 t80 0"/></g>
+    <path d="M0 600 L760 610 Q820 760 860 900 L0 900 Z" fill="#3a3346"/>
+    <ellipse cx="380" cy="420" rx="110" ry="380" fill="url(#rPillar)" class="glowpulse"/>
+    <ellipse cx="380" cy="760" rx="340" ry="80" fill="url(#rWarm)" opacity=".5"/>
+    ${drawCrowd({ x0: 200, x1: 600, y: 712, n: 10, h: 70, color: "#262338", seed: 8, jitter: 30, kids: true })}
+    ${drawCrowd({ x0: 210, x1: 590, y: 790, n: 11, h: 92, color: "#17142a", seed: 7, jitter: 30, dy: 30, kids: true })}`;
+  let walkers = "";
+  for (let k = 0; k < 7; k++) walkers += `<g class="walker" style="--d:${(2.8 + k * 0.95).toFixed(2)}s" fill="#1b1828">${drawPerson(0, 0, 80)}</g>`;
+  const parting = `
+    <rect width="1600" height="900" fill="url(#gNight)"/>${stars(50, 33, 380)}
+    <ellipse cx="160" cy="420" rx="120" ry="400" fill="url(#rPillar)" opacity=".7"/>
+    <rect y="455" width="1600" height="22" fill="#1b2a3e"/>
+    <rect y="472" width="1600" height="428" fill="url(#gSea)"/>
+    <path d="M860 900 L1180 900 L1040 470 L1000 470 Z" fill="#b9a27a"/>
+    <path d="M940 900 L1100 900 L1028 470 L1012 470 Z" fill="#c9b48a"/>
+    <g class="wall-l">
+      <path d="M640 900 L860 900 L1000 470 L1000 430 Q900 360 780 380 Q700 330 620 400 Z" fill="url(#gSea)"/>
+      <path d="M860 900 L1000 470 L1000 440 L962 470 L800 900 Z" fill="#3c78a8" opacity=".8"/>
+      <path d="M620 400 Q700 330 780 380 Q900 360 1000 430" stroke="#d6e8f5" stroke-width="7" fill="none" opacity=".85"/>
+    </g>
+    <g class="wall-r">
+      <path d="M1400 900 L1180 900 L1040 470 L1040 430 Q1140 360 1260 380 Q1340 330 1420 400 L1420 900 Z" fill="url(#gSea)"/>
+      <path d="M1180 900 L1040 470 L1040 440 L1078 470 L1240 900 Z" fill="#3c78a8" opacity=".8"/>
+      <path d="M1420 400 Q1340 330 1260 380 Q1140 360 1040 430" stroke="#d6e8f5" stroke-width="7" fill="none" opacity=".85"/>
+    </g>
+    ${walkers}
+    <g class="rm-only" fill="#1b1828">${drawPerson(1020, 820, 64)}${drawPerson(1018, 700, 44)}${drawPerson(1020, 610, 30)}</g>
+    <g class="wind" stroke="#e6f1fa" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7">
+      <path d="M700 300 q60 -14 120 0"/><path d="M900 250 q70 -16 140 0"/><path d="M1100 320 q60 -12 120 0"/><path d="M820 200 q50 -10 100 0"/><path d="M1200 230 q70 -14 140 0"/>
+    </g>
+    <path d="M0 640 L640 660 L700 900 L0 900 Z" fill="#3a3346"/>`;
+  const far = `
+    <rect width="1600" height="900" fill="url(#gDawn)"/>
+    <circle cx="820" cy="570" r="200" fill="url(#rWarm)"/><circle cx="820" cy="570" r="88" fill="#ffe2a0" opacity=".95"/>
+    <path d="M0 560 L300 540 L520 552 L1100 548 L1400 536 L1600 550 L1600 580 L0 580 Z" fill="#b98a74" opacity=".6"/>
+    <rect y="565" width="1600" height="150" fill="#4f7fa6"/>
+    <g stroke="#ffe7b8" stroke-width="4" opacity=".7" stroke-linecap="round"><path d="M760 600 h120"/><path d="M720 630 h200"/><path d="M780 660 h80"/></g>
+    <path d="M0 705 Q400 685 800 710 T1600 700 L1600 900 L0 900 Z" fill="#e0c08e"/>
+    ${drawCrowd({ x0: 1180, x1: 1460, y: 720, n: 7, h: 60, color: "#8a5a40", seed: 14, jitter: 20, kids: true })}
+    ${drawMiriam(880, 830)}
+    ${drawCrowd({ x0: 1010, x1: 1380, y: 820, n: 6, h: 115, color: "#5b3a2c", seed: 11, jitter: 30, armsUp: true, each: "dance" })}`;
+  return beat("shore-night", shore) + beat("parting", parting) + beat("far-shore", far);
+}
+
+function drawTitleBackground() {
+  let rays = "";
+  for (let k = 0; k < 18; k++) rays += `<path d="M800 650 L${800 + 1400 * Math.cos(k * Math.PI / 9)} ${650 + 1400 * Math.sin(k * Math.PI / 9)} L${800 + 1400 * Math.cos(k * Math.PI / 9 + 0.08)} ${650 + 1400 * Math.sin(k * Math.PI / 9 + 0.08)} Z"/>`;
+  return beat("title", `
+    <rect width="1600" height="900" fill="url(#gSunrise)"/>
+    <g class="rays" fill="#fff2c4" opacity=".14">${rays}</g>
+    <circle cx="800" cy="650" r="330" fill="url(#rWarm)"/><circle cx="800" cy="650" r="210" fill="#ffd98a"/>
+    <path d="M0 700 Q300 600 560 660 Q800 590 1100 650 Q1350 600 1600 680 L1600 900 L0 900 Z" fill="#9a5a5e" opacity=".75"/>
+    <path d="M0 780 Q260 720 520 760 Q700 730 900 770 Q1200 720 1600 770 L1600 900 L0 900 Z" fill="#5e3a4a"/>
+    <path d="M0 900 L0 840 Q400 820 640 740 Q800 700 960 740 Q1200 810 1600 830 L1600 900 Z" fill="#2a1a16"/>`);
+}
+
+function drawFinalBackground() {
+  const tents = [[760, 780, 150, 110], [930, 770, 170, 124], [1120, 786, 150, 104], [1290, 772, 170, 120], [1450, 790, 130, 96], [640, 800, 110, 80]];
+  return beat("final", `
+    <rect width="1600" height="900" fill="url(#gNight)"/>${stars(120, 42, 560)}
+    <circle cx="1300" cy="150" r="140" fill="url(#rMoon)"/><circle cx="1300" cy="150" r="40" fill="#f3ecd2"/><circle cx="1318" cy="140" r="36" fill="#0b1226"/>
+    <path d="M0 640 L260 520 L480 600 L700 500 L980 600 L1240 520 L1600 620 L1600 900 L0 900 Z" fill="#141c33"/>
+    <path d="M0 760 Q500 730 900 770 T1600 760 L1600 900 L0 900 Z" fill="#1c1c2a"/>
+    <ellipse cx="1050" cy="760" rx="520" ry="120" fill="url(#rWarm)" opacity=".45" class="glowpulse"/>
+    ${tents.map(([x, y, w, h]) => `<path d="M${x - w / 2} ${y} L${x} ${y - h} L${x + w / 2} ${y} Z" fill="#2c2a3c"/><path d="M${x - w * 0.12} ${y} L${x} ${y - h * 0.45} L${x + w * 0.12} ${y} Z" fill="#ffc96a" opacity=".85"/>`).join("")}
+    <path d="M0 820 Q400 800 800 830 T1600 820 L1600 900 L0 900 Z" fill="#14141f"/>
+    <ellipse cx="460" cy="700" rx="200" ry="200" fill="url(#rMoon)" opacity=".5"/>`);
+}
+
+const SCENE_BACKGROUNDS = [drawScene1Background, drawScene2Background, drawScene3Background, drawScene4Background, drawScene5Background, drawScene6Background];
+
 /* =====================================================================
-   APP LOGIC
+   STAGE ENGINE — shows backgrounds, poses Moses and Aaron, animates.
    ===================================================================== */
 
 const view = document.getElementById("view");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let stageTimers = [];
+
+function later(fn, ms) { stageTimers.push(setTimeout(fn, reduceMotion ? 0 : ms)); }
+function clearStageTimers() { stageTimers.forEach(clearTimeout); stageTimers = []; }
+
+function stageHTML(bg, label) {
+  return `<div class="stage"><svg id="stageSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">
+    ${DEFS}<g>${bg}</g>
+    <g id="actor-aaron" class="actor hidden" aria-hidden="true"></g>
+    <g id="actor-moses" class="actor hidden" aria-hidden="true"></g>
+  </svg></div>`;
+}
+
+function actorTransform(sp, dx = 0, defScale = 1.15) {
+  const s = sp.scale || defScale;
+  return `translate(${sp.x + dx}px, ${sp.y || 830}px) scale(${s})`;
+}
+
+function swapPose(el, html, key, instant) {
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  const layer = document.createElementNS(SVGNS, "g");
+  layer.setAttribute("class", "pose-layer");
+  layer.innerHTML = html;
+  const old = Array.from(el.children);
+  if (instant || reduceMotion) { old.forEach(o => o.remove()); el.appendChild(layer); return; }
+  layer.style.opacity = 0;
+  el.appendChild(layer);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    layer.style.opacity = 1;
+    old.forEach(o => { o.style.opacity = 0; setTimeout(() => o.remove(), 450); });
+  }));
+}
+
+function setActor(name, sp, entrance) {
+  const el = document.getElementById("actor-" + name);
+  if (!el) return;
+  if (!sp) { el.classList.add("hidden"); return; }
+  const draw = name === "aaron" ? drawAaron : drawMoses;
+  const defScale = name === "aaron" ? 1.08 : 1.15;
+  const key = JSON.stringify([sp.pose, sp.age, sp.hasRod, sp.sandals, sp.palette]);
+  el._want = { key, html: draw(sp.pose, sp) };
+  el.classList.remove("hidden");
+
+  if ((entrance || sp.enter) && !el.dataset.entered && !reduceMotion) {
+    el.dataset.entered = "1";
+    el.style.transition = "none";
+    el.style.transform = actorTransform(sp, -720, defScale);
+    swapPose(el, draw("walking", sp), "walking-in", true);
+    el.getBoundingClientRect();
+    el.style.transition = "transform 1.2s ease-out, opacity .5s ease";
+    el.style.transform = actorTransform(sp, 0, defScale);
+    later(() => { const w = el._want; swapPose(el, w.html, w.key); }, 1200);
+    return;
+  }
+  el.dataset.entered = "1";
+  el.style.transition = "transform .9s ease-in-out, opacity .5s ease";
+  el.style.transform = actorTransform(sp, 0, defScale);
+  if (el.dataset.key !== "walking-in") swapPose(el, el._want.html, key, !el.dataset.key);
+}
+
+function applyVisual(v, entrance) {
+  const svg = document.getElementById("stageSvg");
+  if (!svg) return;
+  svg.querySelectorAll(".beat").forEach(b => b.classList.toggle("on", b.dataset.beat === v.background));
+  if (v.label) svg.setAttribute("aria-label", v.label);
+  setActor("moses", v.moses || null, entrance);
+  setActor("aaron", v.aaron || null, false);
+}
+
+function mergeVis(a, b) {
+  if (!b) return a;
+  const o = { ...a, ...b };
+  ["moses", "aaron"].forEach(k => { if (k in b) o[k] = b[k] === null ? null : { ...(a[k] || {}), ...b[k] }; });
+  return o;
+}
+
+function computeVisual(i, phase) {
+  const s = scenes[i], v = s.visual;
+  const answered = state.answers[i] !== undefined;
+  let st = { background: v.background, label: v.label, moses: v.moses, aaron: v.aaron || null };
+  if (v.steps) st = (state.stepsDone[i] || answered) ? mergeVis(st, v.afterSteps) : mergeVis(st, v.steps[state.stepIdx[i] || 0]);
+  if (answered) {
+    st = mergeVis(st, v.afterChoice);
+    if (phase === "final" && v.afterChoice && v.afterChoice.then) st = mergeVis(st, v.afterChoice.then);
+  }
+  return st;
+}
+
+/* =====================================================================
+   APP LOGIC
+   ===================================================================== */
 
 const state = { screen: "start", index: 0, answers: {}, stepIdx: {}, stepsDone: {} };
 
@@ -504,7 +1301,8 @@ function faithScore() {
 }
 
 function transition(fn) {
-  const delay = reduceMotion ? 0 : 320;
+  const delay = reduceMotion ? 0 : 340;
+  clearStageTimers();
   view.classList.add("fading");
   setTimeout(() => {
     fn();
@@ -527,20 +1325,18 @@ function verseHTML(v) {
 
 function renderStart() {
   state.screen = "start";
-  view.innerHTML = `
-    <section class="start">
-      <div class="art">${ART.emblem}</div>
+  view.innerHTML = stageHTML(drawTitleBackground(), "Moses, in silhouette, stands with his shepherd's rod on a hilltop against a great sunrise.") + `
+    <div class="panel"><section class="start">
       <p class="sub">${meta.subtitle}</p>
       <h1 tabindex="-1">${meta.title}</h1>
       <p class="tag">${meta.description}</p>
       <button class="btn primary" id="begin">Begin</button>
-    </section>`;
+    </section></div>`;
+  applyVisual({ background: "title", moses: { pose: "standing", hasRod: true, palette: "silhouette", x: 800, y: 712, scale: 1.05 } });
   document.getElementById("begin").onclick = () => transition(() => renderScene(0));
 }
 
-function renderScene(i, keepScroll) {
-  state.screen = "scene";
-  state.index = i;
+function scenePanelHTML(i) {
   const s = scenes[i];
   const ans = state.answers[i];
   const answered = ans !== undefined;
@@ -556,7 +1352,7 @@ function renderScene(i, keepScroll) {
     stepsHTML = `
       <div class="steps">
         <p class="intro">${s.stepsIntro || ""}</p>
-        <div class="step" key="${si}">
+        <div class="step">
           <h3>${st.title}</h3>
           <p class="ref">${st.ref}</p>
           <p>${st.text}</p>
@@ -602,9 +1398,8 @@ function renderScene(i, keepScroll) {
       ${revealHTML}`;
   }
 
-  view.innerHTML = `
+  return `
     <div class="progress"><span>Scene ${i + 1} of ${scenes.length}</span><div class="bar"><span style="width:${pct}%"></span></div></div>
-    <div class="art">${ART[s.art] || ""}</div>
     <h2 tabindex="-1">${s.title}</h2>
     <p class="ref">${s.ref}</p>
     ${stepsHTML}
@@ -614,8 +1409,17 @@ function renderScene(i, keepScroll) {
       <span class="spacer"></span>
       ${answered ? `<button class="btn primary" id="next">${i === scenes.length - 1 ? "Finish ›" : "Next ›"}</button>` : ""}
     </nav>`;
+}
 
-  // Wire up events
+function renderScene(i, inPlace) {
+  state.screen = "scene";
+  state.index = i;
+  const s = scenes[i];
+  if (!inPlace) {
+    view.innerHTML = stageHTML(SCENE_BACKGROUNDS[i](), s.visual.label) + `<div class="panel" id="panel"></div>`;
+  }
+  document.getElementById("panel").innerHTML = scenePanelHTML(i);
+
   document.getElementById("back").onclick = () =>
     transition(() => (i === 0 ? renderStart() : renderScene(i - 1)));
 
@@ -627,34 +1431,51 @@ function renderScene(i, keepScroll) {
     btn.onclick = () => {
       state.answers[i] = Number(btn.dataset.k);
       renderScene(i, true);
-      const r = document.getElementById("reveal");
-      if (r) {
-        r.focus({ preventScroll: true });
-        r.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-      }
+      applyVisual(computeVisual(i, "choice"));
+      const then = s.visual.afterChoice && s.visual.afterChoice.then;
+      if (then) later(() => applyVisual(computeVisual(i, "final")), then.delay || 4000);
+      showChoiceResult(then ? (then.delay || 4000) + 1800 : 2200);
     };
   });
 
   const prev = document.getElementById("stepPrev");
   const nxt = document.getElementById("stepNext");
   const done = document.getElementById("stepDone");
-  if (prev) prev.onclick = () => { state.stepIdx[i] = Math.max(0, (state.stepIdx[i] || 0) - 1); renderScene(i, true); };
-  if (nxt) nxt.onclick = () => { state.stepIdx[i] = (state.stepIdx[i] || 0) + 1; renderScene(i, true); };
+  const stepChanged = () => { renderScene(i, true); applyVisual(computeVisual(i)); };
+  if (prev) prev.onclick = () => { state.stepIdx[i] = Math.max(0, (state.stepIdx[i] || 0) - 1); stepChanged(); };
+  if (nxt) nxt.onclick = () => { state.stepIdx[i] = (state.stepIdx[i] || 0) + 1; stepChanged(); };
   if (done) done.onclick = () => {
     state.stepsDone[i] = true;
-    renderScene(i, true);
+    stepChanged();
     const d = view.querySelector(".divider");
     if (d) d.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   };
+
+  if (!inPlace) applyVisual(computeVisual(i, "final"), true);
+}
+
+// After a choice: if the stage is scrolled away, show it first so the
+// pose change is seen, then bring the "What Moses did" panel into view.
+function showChoiceResult(readDelay) {
+  const reveal = document.getElementById("reveal");
+  const stage = view.querySelector(".stage");
+  if (!reveal) return;
+  reveal.focus({ preventScroll: true });
+  const toReveal = () => reveal.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  if (reduceMotion || !stage || stage.getBoundingClientRect().bottom > 120) { toReveal(); return; }
+  stage.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => {
+    const y = window.scrollY;
+    later(() => { if (Math.abs(window.scrollY - y) < 60) toReveal(); }, Math.max(0, readDelay - 700));
+  }, 700);
 }
 
 function renderFinal() {
   state.screen = "final";
   const high = faithScore() >= finale.faithThreshold;
   const ending = high ? finale.endingHigh : finale.endingLow;
-  view.innerHTML = `
-    <section class="final">
-      <div class="art">${ART.emblem}</div>
+  view.innerHTML = stageHTML(drawFinalBackground(), "A calm night sky full of stars over the tents of Israel's camp, with Moses standing small in the foreground and a gentle glow over the camp.") + `
+    <div class="panel"><section class="final">
       <h2 tabindex="-1">${finale.heading}</h2>
       <p>${finale.summary}</p>
       <div class="ending">
@@ -673,7 +1494,8 @@ function renderFinal() {
         <span class="spacer"></span>
         <button class="btn primary" id="again">Play again</button>
       </nav>
-    </section>`;
+    </section></div>`;
+  applyVisual({ background: "final", moses: { pose: "standing", age: "older", hasRod: true, x: 460, y: 840, scale: .85 } }, true);
   document.getElementById("back").onclick = () => transition(() => renderScene(scenes.length - 1));
   document.getElementById("again").onclick = () => transition(() => {
     state.answers = {}; state.stepIdx = {}; state.stepsDone = {};
