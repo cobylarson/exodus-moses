@@ -183,6 +183,7 @@
   .ending p { margin: 0; }
   .questions { padding-left: 1.3em; }
   .questions li { margin-bottom: 10px; }
+  .byline { text-align: right; font-family: var(--head); letter-spacing: .06em; color: var(--terra); margin-top: -4px; }
   .personal { font-style: italic; color: var(--muted); border-left: 3px solid var(--gold); padding-left: 14px; }
 
   footer { max-width: 720px; margin: 16px auto 0; text-align: center; font-size: .8rem; color: var(--muted); }
@@ -222,7 +223,7 @@ const meta = {
   title: "I AM: The Call of Moses",
   subtitle: "REL A 300 · Exodus 1–15",
   description: "Step into the sandals of Moses. Choose how you would respond, then discover what Moses actually did, and what the Lord did through him.",
-  author: "[Your Name]",                       // PLACEHOLDER
+  author: "Jacoby Larson",
   personalNote: "[Replace this with a short personal reflection in your own words: what you learned about the Lord while making this project.]" // PLACEHOLDER
 };
 
@@ -666,6 +667,7 @@ function renderFinal() {
       <h3 style="margin-top:26px">Reflect</h3>
       <ol class="questions">${finale.questions.map(q => `<li>${q}</li>`).join("")}</ol>
       <p class="personal">${meta.personalNote}</p>
+      <p class="byline">— ${meta.author}</p>
       <nav class="nav">
         <button class="btn" id="back">‹ Back</button>
         <span class="spacer"></span>
