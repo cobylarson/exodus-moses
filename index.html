@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I AM: The Call of Moses</title>
+<meta name="description" content="An interactive journey through Exodus 1–15 from the perspective of Moses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parch: #f3e7cc;
+    --parch-dark: #e4cf9f;
+    --paper: #fbf5e6;
+    --ink: #2f2416;
+    --muted: #6b5a40;
+    --blue: #1f3a5f;
+    --blue-dark: #152a46;
+    --terra: #b5532f;
+    --gold: #b8892f;
+    --line: #d4bd8a;
+    --head: "Cinzel", "Trajan Pro", "Times New Roman", serif;
+    --body: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1.08rem;
+    line-height: 1.65;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.55), transparent 55%),
+      radial-gradient(ellipse at 85% 90%, rgba(160,110,40,.18), transparent 60%),
+      radial-gradient(ellipse at 50% 50%, var(--parch) 40%, var(--parch-dark) 100%);
+    background-attachment: fixed;
+    padding: 24px 16px 40px;
+  }
+  .card {
+    max-width: 720px;
+    margin: 0 auto;
+    background: rgba(251, 245, 230, .78);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(80, 50, 10, .15), inset 0 0 60px rgba(184, 137, 47, .08);
+    padding: 32px 36px 28px;
+  }
+  #view { transition: opacity .35s ease, transform .35s ease; }
+  #view.fading { opacity: 0; transform: translateY(8px); }
+
+  h1, h2, h3 { font-family: var(--head); color: var(--blue); line-height: 1.25; margin: 0; }
+  h1 { font-size: 2.4rem; letter-spacing: .04em; }
+  h2 { font-size: 1.65rem; letter-spacing: .02em; }
+  h3 { font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; }
+  h2:focus, h1:focus { outline: none; }
+  p { margin: 0 0 1em; }
+  .ref { font-family: var(--head); font-size: .85rem; letter-spacing: .08em; color: var(--terra); margin: 6px 0 18px; }
+
+  .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; font-size: .85rem; color: var(--muted); font-family: var(--head); letter-spacing: .06em; }
+  .bar { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--terra); transition: width .5s ease; }
+
+  .art { display: flex; justify-content: center; margin: 4px 0 16px; }
+  .art svg { width: 100%; max-width: 260px; height: auto; }
+
+  .narrative { margin-top: 8px; }
+  .verse {
+    margin: 22px 0;
+    padding: 16px 20px;
+    background: var(--paper);
+    border-left: 4px solid var(--terra);
+    border-radius: 0 6px 6px 0;
+    font-style: italic;
+  }
+  .verse cite { display: block; margin-top: 8px; font-style: normal; font-family: var(--head); font-size: .8rem; letter-spacing: .08em; color: var(--terra); }
+  .verse.large {
+    text-align: center;
+    border-left: none;
+    border-top: 3px double var(--gold);
+    border-bottom: 3px double var(--gold);
+    border-radius: 0;
+    padding: 26px 16px;
+  }
+  .verse.large .big {
+    display: block;
+    font-family: var(--head);
+    font-style: normal;
+    font-weight: 700;
+    font-size: clamp(1.7rem, 7vw, 2.6rem);
+    color: var(--blue);
+    letter-spacing: .08em;
+    margin-bottom: 10px;
+  }
+  .insight { margin: 0 0 22px; padding: 14px 18px; border: 1px dashed var(--gold); border-radius: 6px; font-size: .98rem; }
+  .insight h3 { color: var(--gold); margin-bottom: 6px; font-size: .9rem; }
+  .insight p { margin: 0; }
+
+  .choice h3 { margin: 26px 0 6px; color: var(--terra); }
+  .choice .prompt { margin-bottom: 12px; }
+  .options { display: grid; gap: 10px; }
+  .opt {
+    font: inherit;
+    font-size: 1rem;
+    text-align: left;
+    width: 100%;
+    padding: 12px 16px;
+    color: var(--ink);
+    background: rgba(255,255,255,.55);
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .2s, color .2s, transform .1s;
+  }
+  .opt:hover:not(:disabled) { background: #fff; transform: translateY(-1px); }
+  .opt:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .opt:disabled { cursor: default; opacity: .55; }
+  .opt.chosen { background: var(--blue); color: #fbf3e0; opacity: 1; }
+
+  .reveal {
+    margin-top: 22px;
+    padding: 20px 22px;
+    background: var(--blue);
+    color: #f6ecd6;
+    border-radius: 8px;
+    animation: rise .5s ease both;
+  }
+  .reveal h3 { color: #f0cf8a; margin-bottom: 8px; }
+  .reveal .you { font-size: .92rem; opacity: .85; margin-bottom: 12px; }
+  .reveal .rref { font-family: var(--head); font-size: .8rem; letter-spacing: .08em; color: #f0cf8a; margin: -4px 0 14px; }
+  .reveal .note { border-top: 1px solid rgba(240,207,138,.35); padding-top: 12px; margin: 0; font-size: .98rem; }
+  .reveal .verse { background: rgba(255,255,255,.08); border-left-color: #f0cf8a; color: #fff6e0; margin: 16px 0 0; }
+  .reveal .verse cite { color: #f0cf8a; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .steps { margin: 4px 0 8px; }
+  .steps .intro { font-style: italic; }
+  .step {
+    padding: 16px 18px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 140px;
+    animation: rise .4s ease both;
+  }
+  .step h3 { color: var(--blue); margin-bottom: 2px; }
+  .step .ref { margin: 0 0 8px; }
+  .step p { margin: 0; }
+  .step-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: .85rem; color: var(--muted); }
+  .divider { text-align: center; color: var(--gold); letter-spacing: .6em; margin: 22px 0 6px; }
+
+  .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .btn {
+    font-family: var(--head);
+    font-size: .95rem;
+    letter-spacing: .06em;
+    padding: 11px 22px;
+    border-radius: 6px;
+    border: 1px solid var(--blue);
+    background: transparent;
+    color: var(--blue);
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .btn:hover { background: rgba(31,58,95,.08); }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .btn.primary { background: var(--terra); border-color: var(--terra); color: #fff8ea; }
+  .btn.primary:hover { background: #9c4526; }
+  .btn.small { padding: 7px 14px; font-size: .8rem; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .spacer { flex: 1; }
+
+  .start { text-align: center; padding: 10px 0 6px; }
+  .start .tag { font-size: 1.15rem; color: var(--muted); max-width: 30em; margin: 14px auto 26px; }
+  .start .sub { font-family: var(--head); letter-spacing: .2em; font-size: .8rem; color: var(--terra); margin-bottom: 8px; }
+  .start .btn { font-size: 1.1rem; padding: 13px 38px; }
+
+  .final h2 { text-align: center; margin-bottom: 18px; }
+  .ending { padding: 16px 20px; background: var(--blue); color: #f6ecd6; border-radius: 8px; margin: 20px 0; }
+  .ending h3 { color: #f0cf8a; margin-bottom: 6px; }
+  .ending p { margin: 0; }
+  .questions { padding-left: 1.3em; }
+  .questions li { margin-bottom: 10px; }
+  .personal { font-style: italic; color: var(--muted); border-left: 3px solid var(--gold); padding-left: 14px; }
+
+  footer { max-width: 720px; margin: 16px auto 0; text-align: center; font-size: .8rem; color: var(--muted); }
+  footer p { margin: 0; }
+
+  .flicker { transform-origin: 50% 100%; animation: flick 2.4s ease-in-out infinite; }
+  .flicker.b { animation-duration: 1.9s; animation-delay: -.6s; }
+  @keyframes flick { 0%,100% { transform: scaleY(1) skewX(0); } 50% { transform: scaleY(1.06) skewX(-2deg); } }
+
+  @media (max-width: 520px) {
+    body { padding: 12px 10px 28px; font-size: 1rem; }
+    .card { padding: 22px 18px 20px; }
+    h1 { font-size: 1.85rem; }
+    h2 { font-size: 1.35rem; }
+    .verse { padding: 14px 16px; }
+    .btn { padding: 10px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #view, .reveal, .step, .flicker, .bar > span { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card">
+  <div id="view" aria-live="polite"></div>
+</main>
+<footer id="footer"></footer>
+
+<script>
+/* =====================================================================
+   STORY CONTENT — edit text here. Logic is below and does not need
+   to change. Basic HTML like <em> is allowed inside text strings.
+   ===================================================================== */
+
+const meta = {
+  title: "I AM: The Call of Moses",
+  subtitle: "REL A 300 · Exodus 1–15",
+  description: "Step into the sandals of Moses. Choose how you would respond, then discover what Moses actually did, and what the Lord did through him.",
+  author: "[Your Name]",                       // PLACEHOLDER
+  personalNote: "[Replace this with a short personal reflection in your own words: what you learned about the Lord while making this project.]" // PLACEHOLDER
+};
+
+const scenes = [
+  {
+    title: "Raised in Egypt, Fled to Midian",
+    ref: "Exodus 2:1–15",
+    art: "basket",
+    narrative: [
+      "I was born a Hebrew in the days when Pharaoh commanded that every son be cast into the river. My mother hid me three months, then laid me in an ark of bulrushes by the river's brink. Pharaoh's daughter found me, and my own mother was called to nurse me. I grew up as the son of Pharaoh's daughter.",
+      "Yet when I was grown, I went out unto my brethren and looked on their burdens. One day I saw an Egyptian smiting a Hebrew, one of my own brethren. No one else seemed to be watching."
+    ],
+    verse: {
+      text: "Now when Pharaoh heard this thing, he sought to slay Moses. But Moses fled from the face of Pharaoh, and dwelt in the land of Midian: and he sat down by a well.",
+      ref: "Exodus 2:15"
+    },
+    prompt: "You see an Egyptian beating one of your Hebrew brethren. What do you do?",
+    options: [
+      { text: "Step in and stop him by force. Someone has to defend my people.", faith: 0 },
+      { text: "Pause and seek the Lord's direction before I act.", faith: 1 },
+      { text: "Quietly use my position in Pharaoh's house to report it.", faith: 0 }
+    ],
+    reveal: {
+      did: "Moses “looked this way and that way,” and when he saw no man, he slew the Egyptian and hid him in the sand. The next day a Hebrew challenged him: “Who made thee a prince and a judge over us?” When Pharaoh heard, he sought to slay Moses, and Moses fled to Midian.",
+      ref: "Exodus 2:11–15",
+      note: "Moses' heart was with his suffering brethren, but he tried to deliver them by his own hand, in secret. In Midian he became a shepherd of another man's flock. Meanwhile “God heard their groaning, and God remembered his covenant” (2:24). Deliverance would come, but in the Lord's way and time."
+    }
+  },
+  {
+    title: "The Burning Bush: I AM",
+    ref: "Exodus 3:1–15",
+    art: "flame",
+    narrative: [
+      "Years have passed. I keep the flock of Jethro my father in law, and I have led it to Horeb, the mountain of God. There I see a bush that burns with fire, yet is not consumed. I turn aside to see this great sight.",
+      "A voice calls from the midst of the bush: “Moses, Moses.” I answer, “Here am I.” I am told to put off my shoes, for the place where I stand is holy ground. The Lord says He has seen the affliction of His people and heard their cry. Then He says: “Come now therefore, and I will send thee unto Pharaoh.”"
+    ],
+    verse: {
+      big: "I AM THAT I AM",
+      text: "Thus shalt thou say unto the children of Israel, I AM hath sent me unto you.",
+      ref: "Exodus 3:14",
+      large: true
+    },
+    prompt: "The Lord is sending you, a shepherd and a fugitive, back to Pharaoh. How do you respond?",
+    options: [
+      { text: "Ask, “Who am I to go?” I'm not the man for this.", faith: 0 },
+      { text: "Say I will go, because the Lord will be with me.", faith: 1 },
+      { text: "Ask to wait until I feel more ready.", faith: 0 }
+    ],
+    reveal: {
+      did: "Moses answered, “Who am I, that I should go unto Pharaoh?” The Lord did not answer by telling Moses who Moses was. He said, “Certainly I will be with thee,” and when Moses asked what name to give Israel, He declared, “I AM THAT I AM.”",
+      ref: "Exodus 3:11–14",
+      note: "Moses' question “Who am I?” is answered by who God is. I AM is the eternal, ever-present God of Abraham, Isaac, and Jacob (3:15). The point was never that Moses was enough, but that the Lord would be with him."
+    }
+  },
+  {
+    title: "“I Am Slow of Speech”",
+    ref: "Exodus 4:1–17",
+    art: "rod",
+    narrative: [
+      "I fear the people will not believe me. The Lord asks, “What is that in thine hand?” Only my shepherd's rod. He tells me to cast it on the ground, and it becomes a serpent; I flee from it. He tells me to take it by the tail, and it is a rod again in my hand, a sign “that they may believe.”",
+      "Still, my deepest weakness remains. I have never been eloquent. I am slow of speech, and of a slow tongue. How can a man like me speak for the Lord before Pharaoh?"
+    ],
+    verse: {
+      text: "Who hath made man's mouth? … have not I the LORD? Now therefore go, and I will be with thy mouth, and teach thee what thou shalt say.",
+      ref: "Exodus 4:11–12"
+    },
+    insight: {
+      heading: "Why a rod?",
+      text: "The Lord used an ordinary object Moses already held. The rod becoming a serpent and returning to a rod was a tangible, visible sign that God's power was with Moses, given “that they may believe that the LORD God of their fathers … hath appeared unto thee” (4:5). Afterward it is called “the rod of God” (4:20)."
+    },
+    prompt: "You feel unqualified to speak for the Lord. What do you say?",
+    options: [
+      { text: "Ask the Lord to send someone else.", faith: 0 },
+      { text: "Promise to rely on my own preparation and do my best.", faith: 0 },
+      { text: "Trust His promise to be with my mouth, and go.", faith: 1 }
+    ],
+    reveal: {
+      did: "Moses said, “I am slow of speech,” and even asked the Lord to send someone else. The Lord answered, “I will be with thy mouth,” appointed Aaron his brother to be his spokesman, and told him, “Thou shalt take this rod in thine hand.”",
+      ref: "Exodus 4:10–17",
+      note: "The Lord did not wait for Moses to become eloquent. He worked with Moses' weakness: He gave him a promise, a companion, and a sign. God raises up the weak so that the power is clearly His."
+    }
+  },
+  {
+    title: "Before Pharaoh, Rejected by Israel",
+    ref: "Exodus 5:1–23; 6:1–9",
+    art: "bricks",
+    narrative: [
+      "Aaron and I stand before Pharaoh: “Thus saith the LORD God of Israel, Let my people go.” Pharaoh answers, “Who is the LORD, that I should obey his voice?” That same day he commands that the people be given no more straw, yet they must make the same number of bricks.",
+      "The Hebrew officers are beaten. They meet us outside and say the Lord should judge us, for we have made them abhorred in Pharaoh's eyes. I came to deliver them, and things have only grown worse."
+    ],
+    verse: {
+      text: "And I will take you to me for a people, and I will be to you a God: and ye shall know that I am the LORD your God, which bringeth you out from under the burdens of the Egyptians.",
+      ref: "Exodus 6:7"
+    },
+    prompt: "Pharaoh mocks the Lord, the work grows harder, and your own people blame you. Do you keep going?",
+    options: [
+      { text: "Take my questions and pain honestly to the Lord.", faith: 1 },
+      { text: "Keep going quietly, trusting the Lord's promise.", faith: 1 },
+      { text: "Step back. I only seem to be making things worse.", faith: 0 }
+    ],
+    reveal: {
+      did: "Moses returned unto the Lord and asked, “Wherefore hast thou so evil entreated this people? why is it that thou hast sent me?” The Lord answered, “I am the LORD,” and renewed His covenant promises to bring Israel out, redeem them, and take them as His people. Moses told Israel, “but they hearkened not unto Moses for anguish of spirit, and for cruel bondage.”",
+      ref: "Exodus 5:22–23; 6:2–9",
+      note: "Moses brought his hardest questions to the Lord instead of walking away, and the Lord answered with who He is: “I am the LORD.” Israel could not listen yet, weighed down by anguish of spirit. But the Lord's purpose stood: “ye shall know that I am the LORD.”"
+    }
+  },
+  {
+    title: "The Plagues and the Passover",
+    ref: "Exodus 7–12",
+    art: "doorpost",
+    stepsIntro: "Pharaoh had asked, “Who is the LORD?” The Lord answered: “The Egyptians shall know that I am the LORD” (7:5). Click through a few of the plagues.",
+    steps: [
+      { title: "Water to Blood", ref: "Exodus 7:20–21", text: "Aaron lifted up the rod and smote the waters of the river, and they were turned to blood. The fish died, and the Egyptians could not drink of the river." },
+      { title: "Frogs", ref: "Exodus 8:6–15", text: "Frogs came up and covered the land of Egypt. Pharaoh begged Moses to entreat the Lord to take them away and promised to let the people go, but when there was respite, he hardened his heart." },
+      { title: "Flies, and Goshen Spared", ref: "Exodus 8:22", text: "The Lord severed the land of Goshen, where Israel dwelt, so that no swarms of flies were there: “to the end thou mayest know that I am the LORD in the midst of the earth.”" },
+      { title: "Darkness", ref: "Exodus 10:21–23", text: "Thick darkness covered Egypt for three days, and they saw not one another. “But all the children of Israel had light in their dwellings.”" }
+    ],
+    narrative: [
+      "One last plague is coming: the death of the firstborn. The Lord gives me careful instructions for Israel. Each household is to take a lamb without blemish, kill it in the evening, and strike its blood on the two side posts and on the upper door post of the house.",
+      "They are to eat it that night with loins girded, shoes on their feet, and staff in hand, ready to leave. It may seem strange: safety marked in blood on a wooden door."
+    ],
+    verse: {
+      text: "And the blood shall be to you for a token upon the houses where ye are: and when I see the blood, I will pass over you, and the plague shall not be upon you to destroy you, when I smite the land of Egypt.",
+      ref: "Exodus 12:13"
+    },
+    prompt: "You must teach Israel this unusual command. What do you do?",
+    options: [
+      { text: "Teach it exactly as the Lord gave it, and keep it myself.", faith: 1 },
+      { text: "Simplify it. Surely the details don't matter that much.", faith: 0 },
+      { text: "Wait to see whether Pharaoh relents first.", faith: 0 }
+    ],
+    reveal: {
+      did: "Moses called the elders of Israel and taught them to kill the passover and strike the blood on the lintel and the two side posts. “The people bowed the head and worshipped,” and did “as the LORD had commanded Moses and Aaron.” That night the Lord passed over the doors marked by the blood.",
+      ref: "Exodus 12:7, 21–29",
+      note: "Israel's safety came not from their strength or from Moses' words, but from the blood of the lamb, a token the Lord Himself appointed. He commanded that this night be remembered as “an ordinance … for ever” (12:24), and the Passover points forward to Christ."
+    }
+  },
+  {
+    title: "The Red Sea and the Song",
+    ref: "Exodus 14–15",
+    art: "sea",
+    narrative: [
+      "We left Egypt by night, and “a mixed multitude went up also” with us (12:38). Now we are camped by the sea, and Pharaoh's chariots are coming behind us.",
+      "The people lift up their eyes and are sore afraid. They cry out to the Lord, and then turn on me: “Because there were no graves in Egypt, hast thou taken us away to die in the wilderness?” The sea is in front of us. The army is behind us. Every eye is on me."
+    ],
+    verse: {
+      text: "And when Pharaoh drew nigh, the children of Israel lifted up their eyes, and, behold, the Egyptians marched after them; and they were sore afraid: and the children of Israel cried out unto the LORD.",
+      ref: "Exodus 14:10"
+    },
+    prompt: "The people are terrified and the army is closing in. What do you tell them?",
+    options: [
+      { text: "Tell them not to fear, and to watch what the Lord will do.", faith: 1 },
+      { text: "Rally every man who can fight. We'll make our stand here.", faith: 0 },
+      { text: "Maybe they're right. Perhaps we should have stayed in Egypt.", faith: 0 }
+    ],
+    reveal: {
+      did: "Moses said, “Fear ye not, stand still, and see the salvation of the LORD.” The Lord told him, “Lift thou up thy rod, and stretch out thine hand over the sea, and divide it.” Israel went through on dry ground, and “the people feared the LORD, and believed the LORD, and his servant Moses.”",
+      ref: "Exodus 14:13, 16, 31",
+      note: "The man who once asked “Who am I?” now stretches the rod of God over the sea. The people who once could not listen “for anguish of spirit” now believe. Then Moses and the children of Israel sang a song unto the Lord.",
+      verse: {
+        text: "The LORD is my strength and song, and he is become my salvation: he is my God, and I will prepare him an habitation; my father's God, and I will exalt him.",
+        ref: "Exodus 15:2"
+      }
+    }
+  }
+];
+
+const finale = {
+  heading: "That ye may know that I am the LORD.",
+  summary: "Moses began with a question, “Who am I, that I should go?”, and ended by stretching the rod of God over the Red Sea. Israel began unable to listen “for anguish of spirit” and ended believing “the LORD, and his servant Moses.” At every step, the Lord was revealing Himself as I AM, the God who is present with His people.",
+  faithThreshold: 4, // trust choices needed (out of 6) for the "high faith" ending
+  endingHigh: {
+    heading: "Your path: trusting I AM",
+    text: "You chose to trust again and again. But notice: the sea did not part because of your choices. It parted because the Lord keeps His covenant. Your faith did not earn the deliverance; it helped you recognize it as His."
+  },
+  endingLow: {
+    heading: "Your path: learning to trust",
+    text: "Like Moses, you hesitated, questioned, and sometimes reached for your own strength. And still the sea parted. Deliverance was never Moses' work or yours; it was the Lord's from the beginning, and He brings His people through even while they are still learning to trust Him."
+  },
+  christ: {
+    text: "For even Christ our passover is sacrificed for us.",
+    ref: "1 Corinthians 5:7",
+    note: "The lamb without blemish, whose blood marked the doors of Israel, points to Jesus Christ, the Lamb of God, whose sacrifice brings deliverance from sin and death."
+  },
+  questions: [
+    "Where do you feel “slow of speech,” and how could the Lord be with you there?",
+    "What does it mean to you that God's name is I AM?",
+    "When has the Lord delivered you, or where are you waiting on deliverance?"
+  ]
+};
+
+/* =====================================================================
+   ART — simple inline SVG illustrations (no depictions of Deity).
+   ===================================================================== */
+
+const ART = {
+  basket: `<svg viewBox="0 0 220 120" role="img" aria-label="A reed basket among the bulrushes on a river">
+    <g stroke="#6b7a3a" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M26 98 L20 38"/><path d="M34 98 L36 26"/><path d="M42 98 L50 44"/>
+      <path d="M176 98 L170 32"/><path d="M184 98 L188 42"/><path d="M192 98 L200 54"/>
+    </g>
+    <g fill="#7a5a2a"><ellipse cx="36" cy="24" rx="3" ry="8"/><ellipse cx="20" cy="36" rx="3" ry="8"/><ellipse cx="170" cy="30" rx="3" ry="8"/></g>
+    <path d="M62 78 Q110 112 158 78 Z" fill="#c99a3c" stroke="#7a5320" stroke-width="2"/>
+    <path d="M66 78 Q110 58 154 78" fill="#d9b25a" stroke="#7a5320" stroke-width="2"/>
+    <g stroke="#7a5320" stroke-width="1.2" opacity=".7"><path d="M80 82 L84 94"/><path d="M96 84 L98 98"/><path d="M112 84 L112 99"/><path d="M128 84 L126 98"/><path d="M143 82 L139 93"/></g>
+    <path d="M0 100 Q18 92 36 100 T72 100 T108 100 T144 100 T180 100 T220 100" stroke="#1f3a5f" stroke-width="3" fill="none"/>
+    <path d="M0 112 Q18 104 36 112 T72 112 T108 112 T144 112 T180 112 T220 112" stroke="#1f3a5f" stroke-width="2" fill="none" opacity=".45"/>
+  </svg>`,
+  flame: `<svg viewBox="0 0 220 130" role="img" aria-label="A bush burning with fire, yet not consumed">
+    <g class="flicker"><path d="M110 18 C128 42 146 52 140 80 C136 96 84 96 80 80 C74 56 98 48 110 18 Z" fill="#d9822b" opacity=".9"/></g>
+    <g class="flicker b"><path d="M110 40 C122 56 130 64 126 82 C122 92 98 92 94 82 C90 66 104 60 110 40 Z" fill="#f0c45a"/></g>
+    <g stroke="#4f5a2a" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M110 118 L110 86"/><path d="M110 104 L84 84"/><path d="M110 100 L138 82"/><path d="M96 94 L78 96"/><path d="M124 92 L144 96"/>
+    </g>
+    <g fill="#6b7a3a"><circle cx="82" cy="84" r="7"/><circle cx="140" cy="82" r="7"/><circle cx="76" cy="96" r="6"/><circle cx="146" cy="96" r="6"/><circle cx="110" cy="86" r="7"/></g>
+    <path d="M40 120 L180 120" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+  rod: `<svg viewBox="0 0 220 120" role="img" aria-label="A shepherd's rod and a serpent">
+    <path d="M58 110 L58 22 Q58 10 70 10 Q80 10 80 20" stroke="#7a5320" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M92 62 L124 62" stroke="#b5532f" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M118 56 L126 62 L118 68" stroke="#b5532f" stroke-width="2" fill="none"/>
+    <path d="M150 108 C130 98 182 86 160 72 C140 60 190 48 168 34" stroke="#5f6b2e" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="170" cy="28" rx="8" ry="6" fill="#5f6b2e"/>
+    <circle cx="173" cy="26" r="1.4" fill="#fbf5e6"/>
+  </svg>`,
+  bricks: `<svg viewBox="0 0 220 120" role="img" aria-label="A wall of mud bricks">
+    <g fill="#b5532f" stroke="#7a3518" stroke-width="1.5">
+      ${[0,1,2,3].map(r => [0,1,2,3,4].map(c =>
+        `<rect x="${(r % 2 ? 0 : 20) + c * 40}" y="${18 + r * 24}" width="36" height="20" rx="2" opacity="${0.75 + ((r + c) % 3) * 0.08}"/>`
+      ).join("")).join("")}
+    </g>
+    <g stroke="#c99a3c" stroke-width="2" stroke-linecap="round"><path d="M30 116 L44 110"/><path d="M50 116 L58 108"/></g>
+  </svg>`,
+  doorpost: `<svg viewBox="0 0 220 130" role="img" aria-label="A doorway with blood on the lintel and side posts">
+    <rect x="76" y="30" width="68" height="92" fill="#1f3a5f"/>
+    <rect x="64" y="18" width="92" height="14" fill="#8a6234" stroke="#5a3d1c" stroke-width="1.5"/>
+    <rect x="64" y="30" width="12" height="94" fill="#8a6234" stroke="#5a3d1c" stroke-width="1.5"/>
+    <rect x="144" y="30" width="12" height="94" fill="#8a6234" stroke="#5a3d1c" stroke-width="1.5"/>
+    <g fill="#9e2b1e" opacity=".85">
+      <path d="M96 22 Q110 18 124 22 Q118 30 110 27 Q102 30 96 22 Z"/>
+      <path d="M67 54 Q70 48 73 54 Q74 66 70 70 Q66 64 67 54 Z"/>
+      <path d="M147 54 Q150 48 153 54 Q154 66 150 70 Q146 64 147 54 Z"/>
+    </g>
+    <rect x="40" y="122" width="140" height="4" fill="#8a6a3a"/>
+    <circle cx="104" cy="70" r="2" fill="#f0c45a" opacity=".8"/>
+  </svg>`,
+  sea: `<svg viewBox="0 0 220 130" role="img" aria-label="The waters of the sea parted with a dry path through the midst">
+    <path d="M0 128 L0 40 Q20 20 40 34 Q56 14 76 30 Q84 60 90 128 Z" fill="#1f3a5f"/>
+    <path d="M220 128 L220 40 Q200 20 180 34 Q164 14 144 30 Q136 60 130 128 Z" fill="#1f3a5f"/>
+    <path d="M0 60 Q20 50 40 60 T80 62" stroke="#7fa3c7" stroke-width="2" fill="none" opacity=".7"/>
+    <path d="M220 60 Q200 50 180 60 T140 62" stroke="#7fa3c7" stroke-width="2" fill="none" opacity=".7"/>
+    <path d="M0 90 Q20 80 40 90 T84 92" stroke="#7fa3c7" stroke-width="2" fill="none" opacity=".5"/>
+    <path d="M220 90 Q200 80 180 90 T136 92" stroke="#7fa3c7" stroke-width="2" fill="none" opacity=".5"/>
+    <path d="M90 128 Q100 80 108 40 L112 40 Q120 80 130 128 Z" fill="#d9c08a"/>
+    <path d="M110 6 L110 30" stroke="#7a5320" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+  emblem: `<svg viewBox="0 0 220 130" role="img" aria-label="A flame above a rod">
+    <circle cx="110" cy="62" r="52" fill="none" stroke="#b8892f" stroke-width="1.5"/>
+    <circle cx="110" cy="62" r="46" fill="none" stroke="#b8892f" stroke-width=".8" opacity=".6"/>
+    <g class="flicker"><path d="M110 22 C124 40 136 50 132 70 C128 84 92 84 88 70 C84 52 102 44 110 22 Z" fill="#d9822b"/></g>
+    <g class="flicker b"><path d="M110 42 C118 54 124 60 121 72 C118 80 102 80 99 72 C96 62 106 56 110 42 Z" fill="#f0c45a"/></g>
+    <path d="M110 84 L110 104" stroke="#7a5320" stroke-width="4" stroke-linecap="round"/>
+  </svg>`
+};
+
+/* =====================================================================
+   APP LOGIC
+   ===================================================================== */
+
+const view = document.getElementById("view");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const state = { screen: "start", index: 0, answers: {}, stepIdx: {}, stepsDone: {} };
+
+function faithScore() {
+  return Object.entries(state.answers)
+    .reduce((sum, [i, k]) => sum + (scenes[i].options[k].faith || 0), 0);
+}
+
+function transition(fn) {
+  const delay = reduceMotion ? 0 : 320;
+  view.classList.add("fading");
+  setTimeout(() => {
+    fn();
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => {
+      view.classList.remove("fading");
+      const h = view.querySelector("h1, h2");
+      if (h) h.focus({ preventScroll: true });
+    });
+  }, delay);
+}
+
+function verseHTML(v) {
+  if (!v) return "";
+  if (v.large) {
+    return `<blockquote class="verse large"><span class="big">${v.big}</span>${v.text}<cite>${v.ref}</cite></blockquote>`;
+  }
+  return `<blockquote class="verse">${v.text}<cite>${v.ref}</cite></blockquote>`;
+}
+
+function renderStart() {
+  state.screen = "start";
+  view.innerHTML = `
+    <section class="start">
+      <div class="art">${ART.emblem}</div>
+      <p class="sub">${meta.subtitle}</p>
+      <h1 tabindex="-1">${meta.title}</h1>
+      <p class="tag">${meta.description}</p>
+      <button class="btn primary" id="begin">Begin</button>
+    </section>`;
+  document.getElementById("begin").onclick = () => transition(() => renderScene(0));
+}
+
+function renderScene(i, keepScroll) {
+  state.screen = "scene";
+  state.index = i;
+  const s = scenes[i];
+  const ans = state.answers[i];
+  const answered = ans !== undefined;
+  const hasSteps = Array.isArray(s.steps) && s.steps.length;
+  const stepsDone = !hasSteps || state.stepsDone[i] || answered;
+  const pct = Math.round(((i + 1) / scenes.length) * 100);
+
+  let stepsHTML = "";
+  if (hasSteps) {
+    const si = state.stepIdx[i] || 0;
+    const st = s.steps[si];
+    const last = si === s.steps.length - 1;
+    stepsHTML = `
+      <div class="steps">
+        <p class="intro">${s.stepsIntro || ""}</p>
+        <div class="step" key="${si}">
+          <h3>${st.title}</h3>
+          <p class="ref">${st.ref}</p>
+          <p>${st.text}</p>
+        </div>
+        <div class="step-nav">
+          <button class="btn small" id="stepPrev" ${si === 0 ? "disabled" : ""}>‹ Prev</button>
+          <span>${si + 1} of ${s.steps.length}</span>
+          ${last
+            ? (stepsDone ? `<span style="width:72px"></span>` : `<button class="btn small primary" id="stepDone">To the Passover ›</button>`)
+            : `<button class="btn small" id="stepNext">Next ›</button>`}
+        </div>
+      </div>
+      ${stepsDone ? `<div class="divider" aria-hidden="true">✦ ✦ ✦</div>` : ""}`;
+  }
+
+  let bodyHTML = "";
+  if (stepsDone) {
+    const opts = s.options.map((o, k) => `
+      <button class="opt ${answered && ans === k ? "chosen" : ""}" data-k="${k}" ${answered ? "disabled" : ""}>${o.text}</button>`).join("");
+
+    let revealHTML = "";
+    if (answered) {
+      revealHTML = `
+        <div class="reveal" id="reveal" tabindex="-1">
+          <p class="you">You chose: ${s.options[ans].text}</p>
+          <h3>What Moses did</h3>
+          <p>${s.reveal.did}</p>
+          <p class="rref">${s.reveal.ref}</p>
+          <p class="note">${s.reveal.note}</p>
+          ${verseHTML(s.reveal.verse)}
+        </div>`;
+    }
+
+    bodyHTML = `
+      <div class="narrative">${s.narrative.map(p => `<p>${p}</p>`).join("")}</div>
+      ${verseHTML(s.verse)}
+      ${s.insight ? `<aside class="insight"><h3>${s.insight.heading}</h3><p>${s.insight.text}</p></aside>` : ""}
+      <div class="choice">
+        <h3>What would you do?</h3>
+        <p class="prompt">${s.prompt}</p>
+        <div class="options">${opts}</div>
+      </div>
+      ${revealHTML}`;
+  }
+
+  view.innerHTML = `
+    <div class="progress"><span>Scene ${i + 1} of ${scenes.length}</span><div class="bar"><span style="width:${pct}%"></span></div></div>
+    <div class="art">${ART[s.art] || ""}</div>
+    <h2 tabindex="-1">${s.title}</h2>
+    <p class="ref">${s.ref}</p>
+    ${stepsHTML}
+    ${bodyHTML}
+    <nav class="nav">
+      <button class="btn" id="back">‹ Back</button>
+      <span class="spacer"></span>
+      ${answered ? `<button class="btn primary" id="next">${i === scenes.length - 1 ? "Finish ›" : "Next ›"}</button>` : ""}
+    </nav>`;
+
+  // Wire up events
+  document.getElementById("back").onclick = () =>
+    transition(() => (i === 0 ? renderStart() : renderScene(i - 1)));
+
+  const next = document.getElementById("next");
+  if (next) next.onclick = () =>
+    transition(() => (i === scenes.length - 1 ? renderFinal() : renderScene(i + 1)));
+
+  view.querySelectorAll(".opt").forEach(btn => {
+    btn.onclick = () => {
+      state.answers[i] = Number(btn.dataset.k);
+      renderScene(i, true);
+      const r = document.getElementById("reveal");
+      if (r) {
+        r.focus({ preventScroll: true });
+        r.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
+    };
+  });
+
+  const prev = document.getElementById("stepPrev");
+  const nxt = document.getElementById("stepNext");
+  const done = document.getElementById("stepDone");
+  if (prev) prev.onclick = () => { state.stepIdx[i] = Math.max(0, (state.stepIdx[i] || 0) - 1); renderScene(i, true); };
+  if (nxt) nxt.onclick = () => { state.stepIdx[i] = (state.stepIdx[i] || 0) + 1; renderScene(i, true); };
+  if (done) done.onclick = () => {
+    state.stepsDone[i] = true;
+    renderScene(i, true);
+    const d = view.querySelector(".divider");
+    if (d) d.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  };
+}
+
+function renderFinal() {
+  state.screen = "final";
+  const high = faithScore() >= finale.faithThreshold;
+  const ending = high ? finale.endingHigh : finale.endingLow;
+  view.innerHTML = `
+    <section class="final">
+      <div class="art">${ART.emblem}</div>
+      <h2 tabindex="-1">${finale.heading}</h2>
+      <p>${finale.summary}</p>
+      <div class="ending">
+        <h3>${ending.heading}</h3>
+        <p>${ending.text}</p>
+      </div>
+      <h3>The Passover and Christ</h3>
+      ${verseHTML({ text: finale.christ.text, ref: finale.christ.ref })}
+      <p>${finale.christ.note}</p>
+      <h3 style="margin-top:26px">Reflect</h3>
+      <ol class="questions">${finale.questions.map(q => `<li>${q}</li>`).join("")}</ol>
+      <p class="personal">${meta.personalNote}</p>
+      <nav class="nav">
+        <button class="btn" id="back">‹ Back</button>
+        <span class="spacer"></span>
+        <button class="btn primary" id="again">Play again</button>
+      </nav>
+    </section>`;
+  document.getElementById("back").onclick = () => transition(() => renderScene(scenes.length - 1));
+  document.getElementById("again").onclick = () => transition(() => {
+    state.answers = {}; state.stepIdx = {}; state.stepsDone = {};
+    renderStart();
+  });
+}
+
+document.getElementById("footer").innerHTML =
+  `<p>Created by ${meta.author} · ${meta.subtitle} · Scripture quotations from the King James Version</p>`;
+
+renderStart();
+</script>
+</body>
+</html>
