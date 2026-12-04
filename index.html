@@ -262,6 +262,12 @@
   .beat.on .lit { animation: fadeIn 1.4s ease 1.6s forwards; }
   @keyframes fadeIn { to { opacity: 1; } }
   .trudge { animation: trudge 18s linear infinite alternate; }
+  .trudge.rev { animation-direction: alternate-reverse; animation-duration: 22s; }
+  .epigraph { font-style: italic; color: var(--muted); margin: 0 0 10px; font-size: 1.05rem; }
+  .partcard { text-align: center; padding: 6px 0 2px; }
+  .partcard .sub { font-family: var(--head); letter-spacing: .2em; font-size: .8rem; color: var(--terra); margin-bottom: 8px; text-transform: uppercase; }
+  .partcard .line { font-style: italic; font-size: 1.2rem; color: var(--ink); max-width: 34em; margin: 16px auto 4px; }
+  .partcard .nav { text-align: left; }
   @keyframes trudge { from { transform: translateX(-60px); } to { transform: translateX(120px); } }
 
   .wall-l { transform: translateX(175px); }
@@ -317,6 +323,8 @@
    Each scene's `visual` field controls the illustrated stage:
      background  – which backdrop to show (see drawSceneNBackground)
      label       – screen-reader description of the picture
+   Optional scene fields: kicker ("Prologue I" replaces the scene
+   number), epigraph (italic line above the title), reveal.heading.
      moses/aaron – { pose, age, hasRod, x } (aaron: null hides him)
      steps       – (scene 5) one visual per plague card
      afterSteps  – visual once the plague cards are finished
@@ -335,6 +343,73 @@ const meta = {
 };
 
 const scenes = [
+  {
+    kicker: "Prologue I",
+    epigraph: "Before Moses, there was a people crying out to God.",
+    title: "Israel in Bondage",
+    ref: "Exodus 1:7–14",
+    visual: {
+      background: "bondage",
+      label: "A wide brick-making site along the Nile under a harsh midday sun. Israelite laborers carry bricks past rows of mud bricks drying beside straw piles, a half-built storehouse city rises behind wooden scaffolding, and an Egyptian taskmaster watches from a raised platform.",
+      afterChoice: {
+        background: "multiplied",
+        label: "The same brick-making site, now crowded with more Israelite families and children: the more they were afflicted, the more they multiplied and grew."
+      }
+    },
+    narrative: [
+      "You are one of the children of Israel in Egypt. Your people have been fruitful and increased abundantly, until “the land was filled with them.” But now a new king rules Egypt, one “which knew not Joseph,” and he fears how many you have become.",
+      "He sets taskmasters over you to afflict you with burdens, and you build for Pharaoh the treasure cities, Pithom and Raamses. Yet “the more they afflicted them, the more they multiplied and grew.” Day after day your life is made “bitter with hard bondage, in morter, and in brick.”"
+    ],
+    verse: {
+      text: "But the more they afflicted them, the more they multiplied and grew. And they were grieved because of the children of Israel.",
+      ref: "Exodus 1:12"
+    },
+    prompt: "You are a Hebrew laborer under the taskmaster's eye. What do you hold on to?",
+    options: [
+      { text: "Hold on to the promises God made to Abraham, Isaac, and Jacob.", faith: 1 },
+      { text: "Keep your head down and just survive.", faith: 0 },
+      { text: "Give up hope that God remembers you.", faith: 0 }
+    ],
+    reveal: {
+      heading: "What Israel experienced",
+      did: "The harder Egypt pressed, the more Israel “multiplied and grew.” The affliction was real, and their lives were made bitter. Yet the people kept growing, a sign that God's covenant with their fathers was still at work, even in Egypt.",
+      ref: "Exodus 1:12–14",
+      note: "Whatever you held on to under the taskmaster's eye, God had not let go of His people. When they cried out, “God remembered his covenant with Abraham, with Isaac, and with Jacob” (2:24). Hope in bondage rests not on how strong we feel, but on who God is."
+    }
+  },
+  {
+    kicker: "Prologue II",
+    title: "The Midwives' Courage",
+    ref: "Exodus 1:15–22",
+    visual: {
+      background: "home-night",
+      label: "Inside a simple Hebrew mud-brick home at night, lit by an oil lamp. Two Hebrew midwives, Shiphrah and Puah, stand together; Shiphrah gently holds a swaddled baby. Through the doorway, Pharaoh's palace stands in the distance under a dark, starry sky.",
+      afterChoice: {
+        background: "home-bright",
+        label: "The oil lamp glows brighter, filling the little home with warm light as Shiphrah and Puah watch over the baby."
+      }
+    },
+    narrative: [
+      "You are Shiphrah, a Hebrew midwife. You and Puah have helped bring many Hebrew children into the world. Now the king of Egypt has summoned you both with a terrible command: when you attend the Hebrew women, “if it be a son, then ye shall kill him.”",
+      "Tonight, in a lamplit home, a mother has just given birth to a son. The child is in your arms, and Puah is watching you. Beyond the doorway, Pharaoh's palace stands in the dark."
+    ],
+    verse: {
+      text: "But the midwives feared God, and did not as the king of Egypt commanded them, but saved the men children alive.",
+      ref: "Exodus 1:17"
+    },
+    prompt: "Pharaoh has commanded you to destroy the Hebrew sons. What do you do?",
+    options: [
+      { text: "Fear God more than Pharaoh, and save the children.", faith: 1 },
+      { text: "Obey Pharaoh to protect yourself.", faith: 0 },
+      { text: "Hesitate and wait to see what Puah does.", faith: 0 }
+    ],
+    reveal: {
+      heading: "What the midwives did",
+      did: "Shiphrah and Puah “feared God,” and saved the children alive. When Pharaoh questioned them, they protected the children. “Therefore God dealt well with the midwives,” and because they feared God, “he made them houses.” Then Pharaoh commanded that every son be cast into the river.",
+      ref: "Exodus 1:17–22",
+      note: "Shiphrah and Puah were not prophets or rulers, yet scripture remembers them by name for their quiet courage. Ordinary, unknown people were part of Jehovah's deliverance. Their faithfulness kept Hebrew sons alive, and into that same dangerous world the child who would become Moses was born."
+    }
+  },
   {
     title: "Raised in Egypt, Fled to Midian",
     ref: "Exodus 2:1–15",
@@ -568,10 +643,20 @@ const scenes = [
   }
 ];
 
+// Title card shown between Prologue II and Scene 1.
+const partCard = {
+  afterScene: 1, // index of Prologue II in `scenes`
+  kicker: "Part One",
+  title: "The Call of Moses",
+  line: "Into this world of bondage and quiet courage, a child was born.",
+  ref: "Exodus 2:1–2",
+  label: "The Nile at dawn. Bulrushes grow thick along the river's brink, and a small ark of bulrushes rests among the reeds."
+};
+
 const finale = {
   heading: "That ye may know that I am the LORD.",
   summary: "Moses began with a question, “Who am I, that I should go?”, and ended by stretching the rod of God over the Red Sea. Israel began unable to listen “for anguish of spirit” and ended believing “the LORD, and his servant Moses.” At every step, the Lord was revealing Himself as I AM, the God who is present with His people.",
-  faithThreshold: 4, // trust choices needed (out of 6) for the "high faith" ending
+  faithThreshold: 5, // trust choices needed (out of 8) for the "high faith" ending
   endingHigh: {
     heading: "Your path: trusting I AM",
     text: "You chose to trust again and again. But notice: the sea did not part because of your choices. It parted because the Lord keeps His covenant. Your faith did not earn the deliverance; it helped you recognize it as His."
@@ -634,6 +719,7 @@ const DEFS = `<defs>
   ${rg("rMoon", [[0, "#fffbe6", .5], [1, "#fffbe6", 0]])}
   ${rg("rPillar", [[0, "#fff0c0", .95], [.45, "#ffb04a", .5], [1, "#ff8a2a", 0]])}
   <filter id="fGlow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="rVignette" cx=".5" cy=".62" r=".75"><stop offset="0" stop-color="#0b1226" stop-opacity="0"/><stop offset=".45" stop-color="#0b1226" stop-opacity="0"/><stop offset="1" stop-color="#0b1226" stop-opacity=".9"/></radialGradient>
 </defs>`;
 
 /* ---------- Characters ---------- */
@@ -831,9 +917,17 @@ function drawCrowd(o) {
   return s + `</g>`;
 }
 
-/** Egyptian taskmaster silhouette with a raised whip (scene 1 only, kept distant). */
-function drawTaskmaster(x, y, h, color) {
+/** Egyptian taskmaster silhouette, with a raised whip (scene 1, kept distant) or a staff. */
+function drawTaskmaster(x, y, h, color, staff = false) {
   const r = h * 0.1;
+  if (staff) return `<g fill="${color}">
+    <circle cx="${x}" cy="${y - h + r}" r="${r}"/>
+    <path d="M${x - h * 0.12} ${y - h * 0.78} L${x + h * 0.12} ${y - h * 0.78} L${x + h * 0.1} ${y - h * 0.42} L${x - h * 0.1} ${y - h * 0.42} Z"/>
+    <path d="M${x - h * 0.14} ${y - h * 0.45} L${x + h * 0.16} ${y - h * 0.45} L${x + h * 0.22} ${y - h * 0.2} L${x - h * 0.18} ${y - h * 0.2} Z"/>
+    <path d="M${x - h * 0.07} ${y - h * 0.2} L${x - h * 0.1} ${y} M${x + h * 0.08} ${y - h * 0.2} L${x + h * 0.11} ${y}" stroke="${color}" stroke-width="${h * 0.07}" stroke-linecap="round"/>
+    <path d="M${x + h * 0.08} ${y - h * 0.74} L${x + h * 0.24} ${y - h * 0.56}" stroke="${color}" stroke-width="${h * 0.06}" stroke-linecap="round"/>
+    <path d="M${x + h * 0.26} ${y - h * 1.05} L${x + h * 0.26} ${y}" stroke="${color}" stroke-width="${h * 0.035}" stroke-linecap="round"/>
+  </g>`;
   return `<g fill="${color}">
     <circle cx="${x}" cy="${y - h + r}" r="${r}"/>
     <path d="M${x - h * 0.12} ${y - h * 0.78} L${x + h * 0.12} ${y - h * 0.78} L${x + h * 0.1} ${y - h * 0.42} L${x - h * 0.1} ${y - h * 0.42} Z"/>
@@ -860,6 +954,31 @@ function drawMiriam(x, y, s = 1.05) {
     ${drawArm([[22, -196], [46, -236], [54, -280]], robe, skin, 18)}
     <g class="timbrel"><circle cx="58" cy="-298" r="24" fill="#d9b25a" stroke="#7a5320" stroke-width="4"/><circle cx="38" cy="-292" r="4" fill="#ece4d0"/><circle cx="78" cy="-304" r="4" fill="#ece4d0"/><circle cx="58" cy="-322" r="4" fill="#ece4d0"/></g>
   </g></g>`;
+}
+
+/** drawMidwife(variant) — Shiphrah ("shiphrah", holding a swaddled baby) or Puah ("puah"). */
+function drawMidwife(variant) {
+  const shiphrah = variant !== "puah";
+  const c = shiphrah
+    ? { robe: "#8a4a3a", shade: "#6e3a2c", veil: "#efe3c6", sash: "#c99a3c", skin: "#a8714a" }
+    : { robe: "#4f6b6e", shade: "#3e5658", veil: "#e6d8bb", sash: "#b5532f", skin: "#b07a52" };
+  const armB = shiphrah ? [[-20, -182], [-8, -140], [18, -126]] : [[-20, -182], [-26, -140], [-20, -104]];
+  const armF = shiphrah ? [[20, -182], [40, -146], [38, -128]] : [[20, -182], [46, -160], [64, -150]];
+  const baby = shiphrah ? `<g transform="rotate(10 14 -138)"><ellipse cx="18" cy="-136" rx="32" ry="14" fill="#f2ead8"/><path d="M0 -130 q20 8 44 -2" stroke="#d9ceb4" stroke-width="3" fill="none"/><circle cx="-10" cy="-142" r="10" fill="#b98058"/><path d="M-20 -146 q10 -12 20 -2" stroke="#f2ead8" stroke-width="6" fill="none"/><circle cx="38" cy="-130" r="8" fill="${c.skin}"/></g>` : "";
+  return `<g class="idle">
+    <path d="M-24 -190 C-36 -120 -48 -60 -52 0 L52 0 C48 -60 36 -120 24 -190 Z" fill="${c.robe}"/>
+    <path d="M10 -150 Q18 -80 24 -4" stroke="${c.shade}" stroke-width="5" fill="none" opacity=".8"/>
+    <path d="M-38 -108 Q0 -98 38 -108 L40 -96 Q0 -86 -40 -96 Z" fill="${c.sash}"/>
+    ${drawArm(armB, c.shade, c.skin, 16)}
+    <g transform="translate(0 -212)">
+      <path d="M-22 -4 C-30 -32 -2 -38 6 -36 C24 -34 28 -18 24 -4 L30 44 L-32 44 Z" fill="${c.veil}"/>
+      <ellipse cx="4" cy="0" rx="17" ry="20" fill="${c.skin}"/>
+      <circle cx="12" cy="-3" r="2.2" fill="#2a1b14"/>
+      <path d="M-20 -6 C-22 -26 -2 -32 6 -30 C20 -28 24 -18 22 -10 C10 -18 -6 -16 -14 -4 Z" fill="${c.veil}"/>
+    </g>
+    ${drawArm(armF, c.robe, c.skin, 16)}
+    ${baby}
+  </g>`;
 }
 
 /* ---------- Scenery helpers ---------- */
@@ -983,6 +1102,123 @@ function stars(n, seed, yMax) {
 }
 
 const beat = (name, body) => `<g class="beat" data-beat="${name}">${body}</g>`;
+
+function dryingBricks(x0, x1, y0, rows) {
+  let s = "";
+  for (let r = 0; r < rows; r++) {
+    const w = 26 + r * 5, h = 10 + r * 2.5, gap = 14 + r * 3, y = y0 + r * (18 + r * 4);
+    for (let x = x0 + (r % 2) * 12; x < x1; x += w + gap) s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${(r + Math.round(x)) % 2 ? "#cf9a66" : "#c48a58"}"/>`;
+  }
+  return s;
+}
+
+function bondageSite(multiplied) {
+  return `
+    <rect width="1600" height="900" fill="url(#gHot)"/>
+    <circle cx="820" cy="110" r="180" fill="url(#rWarm)" opacity=".7"/><circle cx="820" cy="110" r="62" fill="#fffbea"/>
+    <polygon points="160,560 260,450 360,560" fill="#e0c28c"/><polygon points="260,450 360,560 260,560" fill="#cfae76"/>
+    <polygon points="330,560 390,494 450,560" fill="#dcbf88"/>
+    ${drawPalm(560, 560, 150, "#6d8a46")}${drawPalm(620, 562, 120, "#6d8a46")}
+    <rect y="556" width="1600" height="30" fill="#5b88ad"/><path d="M0 586 Q400 578 800 588 T1600 584 L1600 600 L0 600 Z" fill="#4a7799"/>
+    <rect y="596" width="1600" height="304" fill="#d8b57c"/>
+    <g fill="#dcb47a">
+      <path d="M880 600 L880 420 L960 420 L960 400 L1060 400 L1060 440 L1120 440 L1120 380 L1200 380 L1200 470 L1260 470 L1260 600 Z"/>
+      <rect x="1290" y="330" width="96" height="270"/>
+    </g>
+    <g stroke="#c49a62" stroke-width="2" opacity=".8">${[440, 480, 520, 560].map(y => `<path d="M880 ${y} H1260 M1290 ${y - 60} H1386"/>`).join("")}</g>
+    <rect x="1010" y="520" width="44" height="80" fill="#8a6a44"/><rect x="1318" y="420" width="34" height="56" fill="#8a6a44"/>
+    <g stroke="#6b4a2a" stroke-width="6" stroke-linecap="round">
+      <path d="M1180 600 V340 M1260 600 V300 M1410 600 V300 M1440 600 V350"/>
+      <path d="M1170 380 H1270 M1170 470 H1270 M1270 380 H1450 M1270 470 H1450 M1400 330 H1450"/>
+      <path d="M1180 470 L1260 380 M1410 470 L1440 380" stroke-width="4"/>
+    </g>
+    <g fill="#5e3f2a">${drawPerson(1220, 470, 40)}${drawPerson(1424, 380, 36)}${drawPerson(1300, 330, 34)}</g>
+    <rect x="560" y="600" width="130" height="62" fill="#a7865a"/><rect x="540" y="656" width="170" height="16" fill="#8f6f48"/>
+    <path d="M690 620 h20 v18 h20 v18" fill="none" stroke="#8f6f48" stroke-width="6"/>
+    ${drawTaskmaster(625, 602, 92, "#3e2a1c", true)}
+    ${dryingBricks(200, 520, 672, 3)}${dryingBricks(760, 1140, 668, 3)}
+    <ellipse cx="1260" cy="700" rx="90" ry="22" fill="#d9b25a"/><ellipse cx="1330" cy="716" rx="64" ry="18" fill="#cda349"/><ellipse cx="160" cy="720" rx="60" ry="16" fill="#d9b25a"/>
+    <g class="trudge">${drawCrowd({ x0: 240, x1: 520, y: 652, n: 4, h: 66, color: "#5e3f2a", seed: 21, jitter: 20, carry: "bricks" })}</g>
+    <g class="trudge rev">${drawCrowd({ x0: 780, x1: 1120, y: 650, n: 4, h: 64, color: "#5e3f2a", seed: 22, jitter: 20, carry: "straw" })}</g>
+    <path d="M0 760 Q500 742 900 770 T1600 758 L1600 900 L0 900 Z" fill="url(#gSand)"/>
+    <ellipse cx="1180" cy="826" rx="140" ry="22" fill="#8f6a44" opacity=".6"/>
+    <g fill="#4a3020">${drawPerson(1110, 836, 78)}${drawPerson(1262, 840, 74)}</g>
+    <g fill="#7a5226"><rect x="1132" y="814" width="48" height="22" fill="none" stroke="#5b3d22" stroke-width="5"/><rect x="1282" y="818" width="48" height="22" fill="none" stroke="#5b3d22" stroke-width="5"/></g>
+    <g fill="#c48a58"><rect x="1190" y="824" width="34" height="14" rx="2"/><rect x="1340" y="828" width="34" height="14" rx="2"/></g>
+    <g class="trudge">${drawCrowd({ x0: 300, x1: 620, y: 852, n: 3, h: 150, color: "#3e2a1c", seed: 23, jitter: 30, carry: "bricks" })}</g>
+    ${multiplied ? drawCrowd({ x0: 720, x1: 1380, y: 886, n: 9, h: 140, color: "#2f2016", seed: 31, jitter: 40, kids: true }) : ""}`;
+}
+
+function homeAtNight(bright) {
+  const id = bright ? "doorB" : "doorA";
+  let bricks = "";
+  for (let y = 70, k = 0; y < 760; y += 46, k++) {
+    bricks += `<path d="M0 ${y} H1600"/>`;
+    for (let x = (k % 2) * 60; x < 1600; x += 120) bricks += `<path d="M${x} ${y} V${y + 46}"/>`;
+  }
+  return `
+    <defs><clipPath id="${id}"><rect x="1080" y="250" width="260" height="520"/></clipPath></defs>
+    <rect width="1600" height="900" fill="#5c3c27"/>
+    <g stroke="#4a2f1e" stroke-width="2" opacity=".55">${bricks}</g>
+    <g clip-path="url(#${id})">
+      <rect x="1080" y="250" width="260" height="520" fill="url(#gNight)"/>
+      ${stars(40, 51, 760)}
+      <circle cx="1290" cy="320" r="18" fill="#f3ecd2"/>
+      <g fill="#0d1428">
+        <path d="M1096 700 L1110 610 L1160 610 L1174 700 Z"/><path d="M1240 700 L1254 610 L1304 610 L1318 700 Z"/>
+        <rect x="1150" y="636" width="110" height="64"/><polygon points="1200,700 1206,560 1212,700"/><rect x="1080" y="680" width="260" height="20"/>
+      </g>
+      <rect x="1080" y="700" width="260" height="70" fill="#151a2c"/>
+    </g>
+    <rect x="1062" y="232" width="296" height="20" fill="#3e2a1a"/><rect x="1062" y="250" width="20" height="520" fill="#3e2a1a"/><rect x="1338" y="250" width="20" height="520" fill="#3e2a1a"/>
+    <rect y="768" width="1600" height="132" fill="#3b281b"/>
+    <rect x="170" y="380" width="250" height="10" fill="#3e2a1a"/>
+    <g fill="#8a5a3a"><path d="M200 380 q-14 -30 4 -50 h20 q18 20 4 50 Z"/><path d="M270 380 q-10 -22 2 -38 h14 q12 16 2 38 Z"/><ellipse cx="350" cy="366" rx="26" ry="14"/></g>
+    <rect x="200" y="752" width="380" height="18" rx="6" fill="#8a6a3a"/>
+    <path d="M286 752 Q330 700 430 712 Q520 716 560 752 Z" fill="#7a5a48"/>
+    <circle cx="258" cy="726" r="20" fill="#a8714a"/><path d="M236 732 Q232 700 258 698 Q284 700 286 728 L290 752 L232 752 Z" fill="#e6d8bb"/>
+    <circle cx="760" cy="660" r="${bright ? 820 : 380}" fill="url(#rWarm)" opacity="${bright ? 1 : 0.7}" class="glowpulse"/>
+    <rect x="690" y="700" width="150" height="16" fill="#4a3020"/><rect x="706" y="716" width="14" height="54" fill="#4a3020"/><rect x="810" y="716" width="14" height="54" fill="#4a3020"/>
+    <g transform="translate(760 700)">
+      <path d="M-34 0 Q-30 -18 0 -18 Q30 -18 40 -8 L54 -14 L50 -2 Q30 6 0 6 Q-30 6 -34 0 Z" fill="#9a6a3c"/>
+      ${flameStack(51, -12, bright ? 0.6 : 0.42)}
+    </g>
+    <g transform="translate(590 830) scale(1.6)">${drawMidwife("shiphrah")}</g>
+    <g transform="translate(950 830) scale(-1.52 1.52)">${drawMidwife("puah")}</g>
+    ${bright ? `<rect width="1600" height="900" fill="#ffc86a" opacity=".08"/>` : ""}
+    <rect width="1600" height="900" fill="url(#rVignette)" opacity="${bright ? 0.25 : 0.95}"/>`;
+}
+
+function drawPrologue1Background() {
+  return beat("bondage", bondageSite(false)) + beat("multiplied", bondageSite(true));
+}
+
+function drawPrologue2Background() {
+  return beat("home-night", homeAtNight(false)) + beat("home-bright", homeAtNight(true));
+}
+
+function drawPartCardBackground() {
+  const reeds = (x0, x1, seed) => {
+    const R = rng(seed); let s = "";
+    for (let x = x0; x < x1; x += 14) { const h = 90 + R() * 110, lean = (R() - 0.5) * 30; s += `<path d="M${x} 790 Q${x + lean / 2} ${790 - h / 2} ${x + lean} ${790 - h}" stroke="${R() < 0.5 ? "#5f6b2e" : "#6b7a3a"}" stroke-width="5" fill="none" stroke-linecap="round"/>${R() < 0.4 ? `<ellipse cx="${x + lean}" cy="${790 - h}" rx="4" ry="12" fill="#7a5a2a"/>` : ""}`; }
+    return s;
+  };
+  return beat("part-one", `
+    <rect width="1600" height="900" fill="url(#gDawn)"/>
+    <circle cx="1120" cy="560" r="220" fill="url(#rWarm)"/><circle cx="1120" cy="560" r="80" fill="#ffe2a0" opacity=".95"/>
+    <path d="M0 556 L400 540 L900 552 L1600 540 L1600 580 L0 580 Z" fill="#b98a74" opacity=".6"/>
+    <rect y="570" width="1600" height="230" fill="#4f7fa6"/>
+    <g stroke="#ffe7b8" stroke-width="4" opacity=".6" stroke-linecap="round"><path d="M1060 610 h120"/><path d="M1020 640 h200"/><path d="M1080 672 h80"/></g>
+    <g stroke="#9fc0dc" stroke-width="3" opacity=".6" fill="none"><path d="M300 700 q30 -8 60 0 t60 0"/><path d="M700 740 q30 -8 60 0 t60 0"/></g>
+    ${reeds(180, 560, 61)}${reeds(1240, 1460, 62)}
+    <g transform="translate(860 748) scale(1.7)">
+      <path d="M-60 0 Q0 34 60 0 Z" fill="#c99a3c" stroke="#7a5320" stroke-width="2"/>
+      <path d="M-56 0 Q0 -20 56 0" fill="#d9b25a" stroke="#7a5320" stroke-width="2"/>
+      <g stroke="#7a5320" stroke-width="1.4" opacity=".7"><path d="M-34 4 L-30 16"/><path d="M-12 6 L-10 22"/><path d="M12 6 L10 22"/><path d="M34 4 L30 16"/></g>
+    </g>
+    <path d="M0 790 Q400 776 800 794 T1600 786 L1600 900 L0 900 Z" fill="#8a7a4a"/>
+    ${reeds(600, 760, 63)}${reeds(960, 1100, 64)}`);
+}
 
 /* ---------- Scene backgrounds (sky → far → mid → foreground) ---------- */
 
@@ -1200,7 +1436,7 @@ function drawFinalBackground() {
     <ellipse cx="460" cy="700" rx="200" ry="200" fill="url(#rMoon)" opacity=".5"/>`);
 }
 
-const SCENE_BACKGROUNDS = [drawScene1Background, drawScene2Background, drawScene3Background, drawScene4Background, drawScene5Background, drawScene6Background];
+const SCENE_BACKGROUNDS = [drawPrologue1Background, drawPrologue2Background, drawScene1Background, drawScene2Background, drawScene3Background, drawScene4Background, drawScene5Background, drawScene6Background];
 
 /* =====================================================================
    STAGE ENGINE — shows backgrounds, poses Moses and Aaron, animates.
@@ -1344,6 +1580,33 @@ function renderStart() {
   document.getElementById("begin").onclick = () => transition(() => renderScene(0));
 }
 
+// "Prologue I" for prologue scenes; "Scene 1 of 6" for the Moses scenes.
+function progressLabel(i) {
+  const s = scenes[i];
+  if (s.kicker) return s.kicker;
+  const prologues = scenes.filter(x => x.kicker).length;
+  return `Scene ${i - prologues + 1} of ${scenes.length - prologues}`;
+}
+
+function renderPartCard() {
+  state.screen = "card";
+  view.innerHTML = stageHTML(drawPartCardBackground(), partCard.label) + `
+    <div class="panel"><section class="partcard">
+      <p class="sub">${partCard.kicker}</p>
+      <h2 tabindex="-1">${partCard.title}</h2>
+      <p class="line">${partCard.line}</p>
+      <p class="ref">${partCard.ref}</p>
+      <nav class="nav">
+        <button class="btn" id="back">‹ Back</button>
+        <span class="spacer"></span>
+        <button class="btn primary" id="next">Continue ›</button>
+      </nav>
+    </section></div>`;
+  applyVisual({ background: "part-one" });
+  document.getElementById("back").onclick = () => transition(() => renderScene(partCard.afterScene));
+  document.getElementById("next").onclick = () => transition(() => renderScene(partCard.afterScene + 1));
+}
+
 function scenePanelHTML(i) {
   const s = scenes[i];
   const ans = state.answers[i];
@@ -1386,7 +1649,7 @@ function scenePanelHTML(i) {
       revealHTML = `
         <div class="reveal" id="reveal" tabindex="-1">
           <p class="you">You chose: ${s.options[ans].text}</p>
-          <h3>What Moses did</h3>
+          <h3>${s.reveal.heading || "What Moses did"}</h3>
           <p>${s.reveal.did}</p>
           <p class="rref">${s.reveal.ref}</p>
           <p class="note">${s.reveal.note}</p>
@@ -1407,7 +1670,8 @@ function scenePanelHTML(i) {
   }
 
   return `
-    <div class="progress"><span>Scene ${i + 1} of ${scenes.length}</span><div class="bar"><span style="width:${pct}%"></span></div></div>
+    <div class="progress"><span>${progressLabel(i)}</span><div class="bar"><span style="width:${pct}%"></span></div></div>
+    ${s.epigraph ? `<p class="epigraph">${s.epigraph}</p>` : ""}
     <h2 tabindex="-1">${s.title}</h2>
     <p class="ref">${s.ref}</p>
     ${stepsHTML}
@@ -1429,11 +1693,11 @@ function renderScene(i, inPlace) {
   document.getElementById("panel").innerHTML = scenePanelHTML(i);
 
   document.getElementById("back").onclick = () =>
-    transition(() => (i === 0 ? renderStart() : renderScene(i - 1)));
+    transition(() => (i === 0 ? renderStart() : i === partCard.afterScene + 1 ? renderPartCard() : renderScene(i - 1)));
 
   const next = document.getElementById("next");
   if (next) next.onclick = () =>
-    transition(() => (i === scenes.length - 1 ? renderFinal() : renderScene(i + 1)));
+    transition(() => (i === scenes.length - 1 ? renderFinal() : i === partCard.afterScene ? renderPartCard() : renderScene(i + 1)));
 
   view.querySelectorAll(".opt").forEach(btn => {
     btn.onclick = () => {
